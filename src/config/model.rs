@@ -36,6 +36,10 @@ pub enum CrosshairShape {
     Chevron,
     DiagonalX,
     Brackets,
+    InvertedV,
+    TaperedCross,
+    Wings,
+    TargetCircle,
     CustomAsset,
 }
 
@@ -268,6 +272,19 @@ pub fn builtin_presets() -> Vec<Profile> {
     serde_json::from_str(PRESETS_JSON).expect("embedded presets.json must be valid")
 }
 
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct CatalogItem {
+    pub id: String,
+    pub name: String,
+    pub category: String,
+    pub hipfire: HipfireSpec,
+}
+
+pub fn builtin_catalog() -> Vec<CatalogItem> {
+    const CATALOG_JSON: &str = include_str!("../../assets/catalog.json");
+    serde_json::from_str(CATALOG_JSON).expect("embedded catalog.json must be valid")
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -301,5 +318,14 @@ mod tests {
         assert!(cfg.auto_show_on_matched_game);
         assert_eq!(cfg.active_profile().ads.action, AdsAction::FineDot);
         assert!(cfg.activation_hotkey.is_some());
+    }
+
+    #[test]
+    fn builtin_catalog_loads_all_categories_and_40_styles() {
+        let cat = builtin_catalog();
+        assert_eq!(cat.len(), 40);
+        assert!(cat.iter().any(|c| c.category == "Puntos"));
+        assert!(cat.iter().any(|c| c.category == "Cruces"));
+        assert!(cat.iter().any(|c| c.category == "Especiales"));
     }
 }

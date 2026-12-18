@@ -202,6 +202,94 @@ pub fn export_profile_svg(spec: &HipfireSpec) -> String {
                 r#"<path d="{path}" fill="none" stroke="{fill_hex}" stroke-opacity="{fill_alpha:.3}" stroke-width="{t:.2}"/>"#
             ));
         }
+        CrosshairShape::InvertedV => {
+            let d = std::f32::consts::FRAC_1_SQRT_2;
+            let r0 = gap.max(2.0);
+            let r1 = r0 + len;
+            let path = format!(
+                "M {:.2} {:.2} L {:.2} {:.2} M {:.2} {:.2} L {:.2} {:.2}",
+                c - r0 * d, c + r0 * d, c - r1 * d, c + r1 * d,
+                c + r0 * d, c + r0 * d, c + r1 * d, c + r1 * d
+            );
+            if ow > 0.0 {
+                body.push_str(&format!(
+                    r#"<path d="{path}" fill="none" stroke="{out_hex}" stroke-opacity="{out_alpha:.3}" stroke-width="{:.2}" stroke-linecap="round"/>"#,
+                    t + ow * 2.0
+                ));
+            }
+            body.push_str(&format!(
+                r#"<path d="{path}" fill="none" stroke="{fill_hex}" stroke-opacity="{fill_alpha:.3}" stroke-width="{t:.2}" stroke-linecap="round"/>"#
+            ));
+        }
+        CrosshairShape::TaperedCross => {
+            let th = (t * 0.25).max(0.4);
+            let bh = (t * 0.85).max(1.2);
+            let r0 = gap;
+            let r1 = gap + len;
+            let path = format!(
+                "M {:.2} {:.2} L {:.2} {:.2} L {:.2} {:.2} L {:.2} {:.2} Z M {:.2} {:.2} L {:.2} {:.2} L {:.2} {:.2} L {:.2} {:.2} Z M {:.2} {:.2} L {:.2} {:.2} L {:.2} {:.2} L {:.2} {:.2} Z M {:.2} {:.2} L {:.2} {:.2} L {:.2} {:.2} L {:.2} {:.2} Z",
+                c + r0, c - th, c + r1, c - bh, c + r1, c + bh, c + r0, c + th,
+                c - r0, c - th, c - r0, c + th, c - r1, c + bh, c - r1, c - bh,
+                c - th, c + r0, c + th, c + r0, c + bh, c + r1, c - bh, c + r1,
+                c - th, c - r0, c - bh, c - r1, c + bh, c - r1, c + th, c - r0
+            );
+            if ow > 0.0 {
+                body.push_str(&format!(
+                    r#"<path d="{path}" fill="{fill_hex}" fill-opacity="{fill_alpha:.3}" stroke="{out_hex}" stroke-opacity="{out_alpha:.3}" stroke-width="{:.2}"/>"#,
+                    ow * 2.0
+                ));
+            } else {
+                body.push_str(&format!(
+                    r#"<path d="{path}" fill="{fill_hex}" fill-opacity="{fill_alpha:.3}"/>"#
+                ));
+            }
+        }
+        CrosshairShape::Wings => {
+            let g = gap.max(2.5);
+            let wl = len.max(4.0);
+            let sp = (t * 1.4).max(3.0);
+            let path = format!(
+                "M {:.2} {:.2} L {:.2} {:.2} L {:.2} {:.2} Z M {:.2} {:.2} L {:.2} {:.2} L {:.2} {:.2} Z",
+                c - g, c + g * 0.55, c - g - wl, c + g + wl * 0.72, c - g - wl * 0.45, c + g + wl * 0.72 + sp * 0.35,
+                c + g, c + g * 0.55, c + g + wl * 0.45, c + g + wl * 0.72 + sp * 0.35, c + g + wl, c + g + wl * 0.72
+            );
+            if ow > 0.0 {
+                body.push_str(&format!(
+                    r#"<path d="{path}" fill="{fill_hex}" fill-opacity="{fill_alpha:.3}" stroke="{out_hex}" stroke-opacity="{out_alpha:.3}" stroke-width="{:.2}" stroke-linejoin="round"/>"#,
+                    ow * 2.0
+                ));
+            } else {
+                body.push_str(&format!(
+                    r#"<path d="{path}" fill="{fill_hex}" fill-opacity="{fill_alpha:.3}"/>"#
+                ));
+            }
+        }
+        CrosshairShape::TargetCircle => {
+            let r = (gap + len * 0.45).max(3.5);
+            let tick = (len * 0.55).max(2.5);
+            let r_in = (r - tick * 0.35).max(1.5);
+            let r_out = r + tick;
+            let ticks = format!(
+                "M {:.2} {c:.2} L {:.2} {c:.2} M {:.2} {c:.2} L {:.2} {c:.2} M {c:.2} {:.2} L {c:.2} {:.2} M {c:.2} {:.2} L {c:.2} {:.2}",
+                c + r_in, c + r_out, c - r_in, c - r_out, c + r_in, c + r_out, c - r_in, c - r_out
+            );
+            if ow > 0.0 {
+                body.push_str(&format!(
+                    r#"<circle cx="{c}" cy="{c}" r="{r:.2}" fill="none" stroke="{out_hex}" stroke-opacity="{out_alpha:.3}" stroke-width="{:.2}"/>"#,
+                    t + ow * 2.0
+                ));
+                body.push_str(&format!(
+                    r#"<path d="{ticks}" fill="none" stroke="{out_hex}" stroke-opacity="{out_alpha:.3}" stroke-width="{:.2}"/>"#,
+                    t + ow * 2.0
+                ));
+            }
+            body.push_str(&format!(
+                r#"<circle cx="{c}" cy="{c}" r="{r:.2}" fill="none" stroke="{fill_hex}" stroke-opacity="{fill_alpha:.3}" stroke-width="{t:.2}"/>"#
+            ));
+            body.push_str(&format!(
+                r#"<path d="{ticks}" fill="none" stroke="{fill_hex}" stroke-opacity="{fill_alpha:.3}" stroke-width="{t:.2}"/>"#
+            ));
+        }
         CrosshairShape::DotOnly | CrosshairShape::CustomAsset => {}
     }
 
@@ -283,6 +371,10 @@ mod tests {
             CrosshairShape::Chevron,
             CrosshairShape::DiagonalX,
             CrosshairShape::Brackets,
+            CrosshairShape::InvertedV,
+            CrosshairShape::TaperedCross,
+            CrosshairShape::Wings,
+            CrosshairShape::TargetCircle,
         ] {
             profile.hipfire.shape = shape;
             let svg = export_profile_svg(&profile.hipfire);

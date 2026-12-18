@@ -451,6 +451,117 @@ pub fn render_crosshair_rgba(
                 pixmap.stroke_path(&path, &line_paint, &s, tr_geom, None);
             }
         }
+        CrosshairShape::InvertedV => {
+            let d = std::f32::consts::FRAC_1_SQRT_2;
+            let r0 = gap.max(2.0);
+            let r1 = r0 + len;
+            let mut pb = PathBuilder::new();
+            pb.move_to(-r0 * d, r0 * d);
+            pb.line_to(-r1 * d, r1 * d);
+            pb.move_to(r0 * d, r0 * d);
+            pb.line_to(r1 * d, r1 * d);
+            if let Some(path) = pb.finish() {
+                if ow > 0.0 {
+                    let s = make_stroke(thick + ow * 2.0, LineCapStyle::SoftRound, true);
+                    pixmap.stroke_path(&path, &out_paint, &s, tr_geom, None);
+                }
+                let s = make_stroke(thick, LineCapStyle::SoftRound, true);
+                pixmap.stroke_path(&path, &line_paint, &s, tr_geom, None);
+            }
+        }
+        CrosshairShape::TaperedCross => {
+            let tip_half = (thick * 0.25).max(0.4);
+            let base_half = (thick * 0.85).max(1.2);
+            let r0 = gap;
+            let r1 = gap + len;
+            let mut pb = PathBuilder::new();
+            // Right, Left, Bottom, Top tapered blades
+            pb.move_to(r0, -tip_half);
+            pb.line_to(r1, -base_half);
+            pb.line_to(r1, base_half);
+            pb.line_to(r0, tip_half);
+            pb.close();
+
+            pb.move_to(-r0, -tip_half);
+            pb.line_to(-r0, tip_half);
+            pb.line_to(-r1, base_half);
+            pb.line_to(-r1, -base_half);
+            pb.close();
+
+            pb.move_to(-tip_half, r0);
+            pb.line_to(tip_half, r0);
+            pb.line_to(base_half, r1);
+            pb.line_to(-base_half, r1);
+            pb.close();
+
+            pb.move_to(-tip_half, -r0);
+            pb.line_to(-base_half, -r1);
+            pb.line_to(base_half, -r1);
+            pb.line_to(tip_half, -r0);
+            pb.close();
+
+            if let Some(path) = pb.finish() {
+                if ow > 0.0 {
+                    let s = make_stroke(ow * 2.0, LineCapStyle::Sharp, false);
+                    pixmap.stroke_path(&path, &out_paint, &s, tr_geom, None);
+                }
+                pixmap.fill_path(&path, &line_paint, FillRule::Winding, tr_geom, None);
+            }
+        }
+        CrosshairShape::Wings => {
+            let g = gap.max(2.5);
+            let wing_len = len.max(4.0);
+            let spread = (thick * 1.4).max(3.0);
+            let mut pb = PathBuilder::new();
+            // Left lower wing triangle
+            pb.move_to(-g, g * 0.55);
+            pb.line_to(-(g + wing_len), g + wing_len * 0.72);
+            pb.line_to(-(g + wing_len * 0.45), g + wing_len * 0.72 + spread * 0.35);
+            pb.close();
+            // Right lower wing triangle
+            pb.move_to(g, g * 0.55);
+            pb.line_to(g + wing_len * 0.45, g + wing_len * 0.72 + spread * 0.35);
+            pb.line_to(g + wing_len, g + wing_len * 0.72);
+            pb.close();
+            if let Some(path) = pb.finish() {
+                if ow > 0.0 {
+                    let s = make_stroke(ow * 2.0, LineCapStyle::SoftRound, true);
+                    pixmap.stroke_path(&path, &out_paint, &s, tr_geom, None);
+                }
+                pixmap.fill_path(&path, &line_paint, FillRule::Winding, tr_geom, None);
+            }
+        }
+        CrosshairShape::TargetCircle => {
+            let r = (gap + len * 0.45).max(3.5);
+            let tick = (len * 0.55).max(2.5);
+            let mut pb = PathBuilder::new();
+            if let Some(circle) = PathBuilder::from_circle(0.0, 0.0, r) {
+                if ow > 0.0 {
+                    let s = make_stroke(thick + ow * 2.0, LineCapStyle::SoftRound, true);
+                    pixmap.stroke_path(&circle, &out_paint, &s, tr_geom, None);
+                }
+                let s = make_stroke(thick, LineCapStyle::SoftRound, true);
+                pixmap.stroke_path(&circle, &line_paint, &s, tr_geom, None);
+            }
+            let r_in = (r - tick * 0.35).max(1.5);
+            let r_out = r + tick;
+            pb.move_to(r_in, 0.0);
+            pb.line_to(r_out, 0.0);
+            pb.move_to(-r_in, 0.0);
+            pb.line_to(-r_out, 0.0);
+            pb.move_to(0.0, r_in);
+            pb.line_to(0.0, r_out);
+            pb.move_to(0.0, -r_in);
+            pb.line_to(0.0, -r_out);
+            if let Some(ticks) = pb.finish() {
+                if ow > 0.0 {
+                    let s = make_stroke(thick + ow * 2.0, spec.lines.cap, false);
+                    pixmap.stroke_path(&ticks, &out_paint, &s, tr_geom, None);
+                }
+                let s = make_stroke(thick, spec.lines.cap, false);
+                pixmap.stroke_path(&ticks, &line_paint, &s, tr_geom, None);
+            }
+        }
         CrosshairShape::DotOnly => {}
         CrosshairShape::CustomAsset => {
             if let Some(loaded) = asset {
@@ -775,5 +886,38 @@ mod tests {
         let raster_asset = LoadedAsset::Raster(big);
         let rpix = render_crosshair_rgba(&p, RenderState::default(), Some(&raster_asset));
         assert!(rpix.width() >= 220);
+    }
+
+    #[test]
+    fn catalog_special_shapes_render_non_empty_pixels() {
+        let mut p = builtin_presets().into_iter().next().unwrap();
+        p.hipfire.dot.enabled = false;
+        p.hipfire.outline.enabled = true;
+        for shape in [
+            CrosshairShape::InvertedV,
+            CrosshairShape::TaperedCross,
+            CrosshairShape::Wings,
+            CrosshairShape::TargetCircle,
+        ] {
+            p.hipfire.shape = shape;
+            let pix = render_crosshair_rgba(&p, RenderState::default(), None);
+            let non_zero = pix.data().as_chunks::<4>().0.iter().filter(|px| px[3] > 0).count();
+            assert!(non_zero > 12, "shape {shape:?} rendered too few pixels ({non_zero})");
+        }
+    }
+
+    #[test]
+    fn every_builtin_catalog_item_renders_visible_pixels_and_preserves_ads() {
+        let mut base = builtin_presets().into_iter().next().unwrap();
+        base.ads.fine_dot.color_rgba = [10, 20, 30, 255];
+
+        for item in crate::config::model::builtin_catalog() {
+            let mut p = base.clone();
+            p.hipfire = item.hipfire.clone();
+            let pix = render_crosshair_rgba(&p, RenderState::default(), None);
+            let non_zero = pix.data().as_chunks::<4>().0.iter().filter(|px| px[3] > 0).count();
+            assert!(non_zero >= 4, "catalog item {} rendered empty", item.id);
+            assert_eq!(p.ads.fine_dot.color_rgba, [10, 20, 30, 255]);
+        }
     }
 }

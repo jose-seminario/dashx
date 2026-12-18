@@ -1,0 +1,602 @@
+[
+  {
+    "id": "cat-dot-red-micro",
+    "name": "Punto Rojo Micro",
+    "category": "Puntos",
+    "hipfire": {
+      "shape": "DotOnly",
+      "thickness_preset": "Delicate",
+      "lines": { "length": 5.0, "thickness": 1.0, "gap": 3.0, "opacity": 1.0, "color_rgba": [255, 42, 32, 255], "blur": 0.0, "rotation_deg": 0.0, "cap": "SoftRound", "t_shape": "Never" },
+      "dot": { "enabled": true, "size": 2.2, "opacity": 1.0, "color_rgba": [255, 42, 32, 255], "blur": 0.0, "square": false },
+      "outline": { "enabled": true, "thickness": 0.7, "opacity": 0.65, "color_rgba": [0, 0, 0, 255], "blur": 0.0 },
+      "bloom": { "enabled": false, "fire_impulse": 0.0, "hold_max_spread": 0.0, "recovery_speed": 10.0, "scale_custom_asset": false },
+      "asset": { "path": "", "scale": 1.0, "opacity": 1.0, "tint_rgba": null, "rotation_deg": 0.0 },
+      "placement": { "monitor_id": null, "offset_x": 0, "offset_y": 0, "alignment": "CrispPixelSnap" }
+    }
+  },
+  {
+    "id": "cat-dot-cyan",
+    "name": "Punto Cian Fino",
+    "category": "Puntos",
+    "hipfire": {
+      "shape": "DotOnly",
+      "thickness_preset": "Balanced",
+      "lines": { "length": 5.0, "thickness": 2.0, "gap": 3.0, "opacity": 1.0, "color_rgba": [0, 235, 255, 255], "blur": 0.0, "rotation_deg": 0.0, "cap": "SoftRound", "t_shape": "Never" },
+      "dot": { "enabled": true, "size": 2.6, "opacity": 1.0, "color_rgba": [0, 235, 255, 255], "blur": 0.0, "square": false },
+      "outline": { "enabled": true, "thickness": 0.75, "opacity": 0.6, "color_rgba": [0, 0, 0, 255], "blur": 0.0 },
+      "bloom": { "enabled": false, "fire_impulse": 0.0, "hold_max_spread": 0.0, "recovery_speed": 10.0, "scale_custom_asset": false },
+      "asset": { "path": "", "scale": 1.0, "opacity": 1.0, "tint_rgba": null, "rotation_deg": 0.0 },
+      "placement": { "monitor_id": null, "offset_x": 0, "offset_y": 0, "alignment": "CrispPixelSnap" }
+    }
+  },
+  {
+    "id": "cat-dot-orange",
+    "name": "Punto Naranja Sólido",
+    "category": "Puntos",
+    "hipfire": {
+      "shape": "DotOnly",
+      "thickness_preset": "Defined",
+      "lines": { "length": 5.0, "thickness": 3.0, "gap": 3.0, "opacity": 1.0, "color_rgba": [235, 130, 20, 255], "blur": 0.0, "rotation_deg": 0.0, "cap": "SoftRound", "t_shape": "Never" },
+      "dot": { "enabled": true, "size": 4.2, "opacity": 1.0, "color_rgba": [235, 130, 20, 255], "blur": 0.0, "square": false },
+      "outline": { "enabled": true, "thickness": 0.7, "opacity": 0.5, "color_rgba": [0, 0, 0, 255], "blur": 0.0 },
+      "bloom": { "enabled": false, "fire_impulse": 0.0, "hold_max_spread": 0.0, "recovery_speed": 10.0, "scale_custom_asset": false },
+      "asset": { "path": "", "scale": 1.0, "opacity": 1.0, "tint_rgba": null, "rotation_deg": 0.0 },
+      "placement": { "monitor_id": null, "offset_x": 0, "offset_y": 0, "alignment": "CrispPixelSnap" }
+    }
+  },
+  {
+    "id": "cat-dot-green",
+    "name": "Punto Verde Neón",
+    "category": "Puntos",
+    "hipfire": {
+      "shape": "DotOnly",
+      "thickness_preset": "Balanced",
+      "lines": { "length": 5.0, "thickness": 2.0, "gap": 3.0, "opacity": 1.0, "color_rgba": [50, 240, 50, 255], "blur": 0.0, "rotation_deg": 0.0, "cap": "SoftRound", "t_shape": "Never" },
+      "dot": { "enabled": true, "size": 2.5, "opacity": 1.0, "color_rgba": [50, 240, 50, 255], "blur": 0.0, "square": false },
+      "outline": { "enabled": true, "thickness": 0.75, "opacity": 0.65, "color_rgba": [0, 0, 0, 255], "blur": 0.0 },
+      "bloom": { "enabled": false, "fire_impulse": 0.0, "hold_max_spread": 0.0, "recovery_speed": 10.0, "scale_custom_asset": false },
+      "asset": { "path": "", "scale": 1.0, "opacity": 1.0, "tint_rgba": null, "rotation_deg": 0.0 },
+      "placement": { "monitor_id": null, "offset_x": 0, "offset_y": 0, "alignment": "CrispPixelSnap" }
+    }
+  },
+  {
+    "id": "cat-dot-white",
+    "name": "Punto Blanco Puro",
+    "category": "Puntos",
+    "hipfire": {
+      "shape": "DotOnly",
+      "thickness_preset": "Delicate",
+      "lines": { "length": 5.0, "thickness": 1.0, "gap": 3.0, "opacity": 1.0, "color_rgba": [255, 255, 255, 255], "blur": 0.0, "rotation_deg": 0.0, "cap": "SoftRound", "t_shape": "Never" },
+      "dot": { "enabled": true, "size": 2.0, "opacity": 1.0, "color_rgba": [255, 255, 255, 255], "blur": 0.0, "square": false },
+      "outline": { "enabled": true, "thickness": 0.7, "opacity": 0.6, "color_rgba": [0, 0, 0, 255], "blur": 0.0 },
+      "bloom": { "enabled": false, "fire_impulse": 0.0, "hold_max_spread": 0.0, "recovery_speed": 10.0, "scale_custom_asset": false },
+      "asset": { "path": "", "scale": 1.0, "opacity": 1.0, "tint_rgba": null, "rotation_deg": 0.0 },
+      "placement": { "monitor_id": null, "offset_x": 0, "offset_y": 0, "alignment": "CrispPixelSnap" }
+    }
+  },
+  {
+    "id": "cat-dot-red-sq",
+    "name": "Cuadro Rojo",
+    "category": "Puntos",
+    "hipfire": {
+      "shape": "DotOnly",
+      "thickness_preset": "Balanced",
+      "lines": { "length": 5.0, "thickness": 2.0, "gap": 3.0, "opacity": 1.0, "color_rgba": [255, 35, 35, 255], "blur": 0.0, "rotation_deg": 0.0, "cap": "Sharp", "t_shape": "Never" },
+      "dot": { "enabled": true, "size": 3.0, "opacity": 1.0, "color_rgba": [255, 35, 35, 255], "blur": 0.0, "square": true },
+      "outline": { "enabled": false, "thickness": 0.75, "opacity": 0.6, "color_rgba": [0, 0, 0, 255], "blur": 0.0 },
+      "bloom": { "enabled": false, "fire_impulse": 0.0, "hold_max_spread": 0.0, "recovery_speed": 10.0, "scale_custom_asset": false },
+      "asset": { "path": "", "scale": 1.0, "opacity": 1.0, "tint_rgba": null, "rotation_deg": 0.0 },
+      "placement": { "monitor_id": null, "offset_x": 0, "offset_y": 0, "alignment": "CrispPixelSnap" }
+    }
+  },
+  {
+    "id": "cat-dot-red-sq-out",
+    "name": "Cuadro Rojo Borde",
+    "category": "Puntos",
+    "hipfire": {
+      "shape": "DotOnly",
+      "thickness_preset": "Balanced",
+      "lines": { "length": 5.0, "thickness": 2.0, "gap": 3.0, "opacity": 1.0, "color_rgba": [255, 40, 35, 255], "blur": 0.0, "rotation_deg": 0.0, "cap": "Sharp", "t_shape": "Never" },
+      "dot": { "enabled": true, "size": 3.0, "opacity": 1.0, "color_rgba": [255, 40, 35, 255], "blur": 0.0, "square": true },
+      "outline": { "enabled": true, "thickness": 1.0, "opacity": 0.85, "color_rgba": [0, 0, 0, 255], "blur": 0.0 },
+      "bloom": { "enabled": false, "fire_impulse": 0.0, "hold_max_spread": 0.0, "recovery_speed": 10.0, "scale_custom_asset": false },
+      "asset": { "path": "", "scale": 1.0, "opacity": 1.0, "tint_rgba": null, "rotation_deg": 0.0 },
+      "placement": { "monitor_id": null, "offset_x": 0, "offset_y": 0, "alignment": "CrispPixelSnap" }
+    }
+  },
+  {
+    "id": "cat-dot-cyan-ring",
+    "name": "Punto Cian Aro Negro",
+    "category": "Puntos",
+    "hipfire": {
+      "shape": "DotOnly",
+      "thickness_preset": "Balanced",
+      "lines": { "length": 5.0, "thickness": 2.0, "gap": 3.0, "opacity": 1.0, "color_rgba": [0, 235, 230, 255], "blur": 0.0, "rotation_deg": 0.0, "cap": "SoftRound", "t_shape": "Never" },
+      "dot": { "enabled": true, "size": 2.8, "opacity": 1.0, "color_rgba": [0, 235, 230, 255], "blur": 0.0, "square": false },
+      "outline": { "enabled": true, "thickness": 1.25, "opacity": 0.9, "color_rgba": [0, 0, 0, 255], "blur": 0.0 },
+      "bloom": { "enabled": false, "fire_impulse": 0.0, "hold_max_spread": 0.0, "recovery_speed": 10.0, "scale_custom_asset": false },
+      "asset": { "path": "", "scale": 1.0, "opacity": 1.0, "tint_rgba": null, "rotation_deg": 0.0 },
+      "placement": { "monitor_id": null, "offset_x": 0, "offset_y": 0, "alignment": "CrispPixelSnap" }
+    }
+  },
+  {
+    "id": "cat-cross-red-tac",
+    "name": "Cruz Roja Táctica",
+    "category": "Cruces",
+    "hipfire": {
+      "shape": "Cross",
+      "thickness_preset": "Balanced",
+      "lines": { "length": 5.0, "thickness": 2.0, "gap": 3.0, "opacity": 1.0, "color_rgba": [255, 42, 30, 255], "blur": 0.0, "rotation_deg": 0.0, "cap": "Sharp", "t_shape": "Never" },
+      "dot": { "enabled": false, "size": 2.0, "opacity": 1.0, "color_rgba": [255, 42, 30, 255], "blur": 0.0, "square": true },
+      "outline": { "enabled": true, "thickness": 1.0, "opacity": 0.9, "color_rgba": [0, 0, 0, 255], "blur": 0.0 },
+      "bloom": { "enabled": true, "fire_impulse": 4.0, "hold_max_spread": 11.0, "recovery_speed": 11.0, "scale_custom_asset": false },
+      "asset": { "path": "", "scale": 1.0, "opacity": 1.0, "tint_rgba": null, "rotation_deg": 0.0 },
+      "placement": { "monitor_id": null, "offset_x": 0, "offset_y": 0, "alignment": "CrispPixelSnap" }
+    }
+  },
+  {
+    "id": "cat-cross-red-thin",
+    "name": "Cruz Roja Fina",
+    "category": "Cruces",
+    "hipfire": {
+      "shape": "Cross",
+      "thickness_preset": "Delicate",
+      "lines": { "length": 6.0, "thickness": 1.0, "gap": 3.0, "opacity": 1.0, "color_rgba": [255, 40, 28, 255], "blur": 0.0, "rotation_deg": 0.0, "cap": "Sharp", "t_shape": "Never" },
+      "dot": { "enabled": true, "size": 1.5, "opacity": 1.0, "color_rgba": [255, 40, 28, 255], "blur": 0.0, "square": true },
+      "outline": { "enabled": true, "thickness": 0.75, "opacity": 0.7, "color_rgba": [0, 0, 0, 255], "blur": 0.0 },
+      "bloom": { "enabled": true, "fire_impulse": 4.0, "hold_max_spread": 10.0, "recovery_speed": 11.0, "scale_custom_asset": false },
+      "asset": { "path": "", "scale": 1.0, "opacity": 1.0, "tint_rgba": null, "rotation_deg": 0.0 },
+      "placement": { "monitor_id": null, "offset_x": 0, "offset_y": 0, "alignment": "CrispPixelSnap" }
+    }
+  },
+  {
+    "id": "cat-cross-red-plus",
+    "name": "Más (+) Rojo",
+    "category": "Cruces",
+    "hipfire": {
+      "shape": "Cross",
+      "thickness_preset": "Delicate",
+      "lines": { "length": 4.0, "thickness": 1.5, "gap": 0.0, "opacity": 1.0, "color_rgba": [255, 38, 28, 255], "blur": 0.0, "rotation_deg": 0.0, "cap": "Sharp", "t_shape": "Never" },
+      "dot": { "enabled": false, "size": 2.0, "opacity": 1.0, "color_rgba": [255, 38, 28, 255], "blur": 0.0, "square": true },
+      "outline": { "enabled": false, "thickness": 0.75, "opacity": 0.6, "color_rgba": [0, 0, 0, 255], "blur": 0.0 },
+      "bloom": { "enabled": true, "fire_impulse": 3.5, "hold_max_spread": 9.0, "recovery_speed": 12.0, "scale_custom_asset": false },
+      "asset": { "path": "", "scale": 1.0, "opacity": 1.0, "tint_rgba": null, "rotation_deg": 0.0 },
+      "placement": { "monitor_id": null, "offset_x": 0, "offset_y": 0, "alignment": "CrispPixelSnap" }
+    }
+  },
+  {
+    "id": "cat-cross-green-mini",
+    "name": "Cruz Verde Mini",
+    "category": "Cruces",
+    "hipfire": {
+      "shape": "Cross",
+      "thickness_preset": "Balanced",
+      "lines": { "length": 3.5, "thickness": 2.0, "gap": 2.0, "opacity": 1.0, "color_rgba": [85, 255, 45, 255], "blur": 0.0, "rotation_deg": 0.0, "cap": "Sharp", "t_shape": "Never" },
+      "dot": { "enabled": false, "size": 2.0, "opacity": 1.0, "color_rgba": [85, 255, 45, 255], "blur": 0.0, "square": true },
+      "outline": { "enabled": true, "thickness": 0.85, "opacity": 0.8, "color_rgba": [0, 0, 0, 255], "blur": 0.0 },
+      "bloom": { "enabled": true, "fire_impulse": 3.5, "hold_max_spread": 10.0, "recovery_speed": 11.0, "scale_custom_asset": false },
+      "asset": { "path": "", "scale": 1.0, "opacity": 1.0, "tint_rgba": null, "rotation_deg": 0.0 },
+      "placement": { "monitor_id": null, "offset_x": 0, "offset_y": 0, "alignment": "CrispPixelSnap" }
+    }
+  },
+  {
+    "id": "cat-cross-red-mini",
+    "name": "Cruz Roja Mini",
+    "category": "Cruces",
+    "hipfire": {
+      "shape": "Cross",
+      "thickness_preset": "Balanced",
+      "lines": { "length": 3.5, "thickness": 2.0, "gap": 2.0, "opacity": 1.0, "color_rgba": [255, 35, 30, 255], "blur": 0.0, "rotation_deg": 0.0, "cap": "Sharp", "t_shape": "Never" },
+      "dot": { "enabled": false, "size": 2.0, "opacity": 1.0, "color_rgba": [255, 35, 30, 255], "blur": 0.0, "square": true },
+      "outline": { "enabled": true, "thickness": 0.9, "opacity": 0.85, "color_rgba": [0, 0, 0, 255], "blur": 0.0 },
+      "bloom": { "enabled": true, "fire_impulse": 3.5, "hold_max_spread": 10.0, "recovery_speed": 11.0, "scale_custom_asset": false },
+      "asset": { "path": "", "scale": 1.0, "opacity": 1.0, "tint_rgba": null, "rotation_deg": 0.0 },
+      "placement": { "monitor_id": null, "offset_x": 0, "offset_y": 0, "alignment": "CrispPixelSnap" }
+    }
+  },
+  {
+    "id": "cat-cross-cyan-diamond",
+    "name": "Diamante Cian",
+    "category": "Cruces",
+    "hipfire": {
+      "shape": "Cross",
+      "thickness_preset": "Defined",
+      "lines": { "length": 3.0, "thickness": 3.0, "gap": 2.5, "opacity": 1.0, "color_rgba": [0, 238, 255, 255], "blur": 0.0, "rotation_deg": 0.0, "cap": "Sharp", "t_shape": "Never" },
+      "dot": { "enabled": false, "size": 2.0, "opacity": 1.0, "color_rgba": [0, 238, 255, 255], "blur": 0.0, "square": true },
+      "outline": { "enabled": true, "thickness": 1.0, "opacity": 0.85, "color_rgba": [0, 0, 0, 255], "blur": 0.0 },
+      "bloom": { "enabled": true, "fire_impulse": 3.5, "hold_max_spread": 10.0, "recovery_speed": 11.0, "scale_custom_asset": false },
+      "asset": { "path": "", "scale": 1.0, "opacity": 1.0, "tint_rgba": null, "rotation_deg": 0.0 },
+      "placement": { "monitor_id": null, "offset_x": 0, "offset_y": 0, "alignment": "CrispPixelSnap" }
+    }
+  },
+  {
+    "id": "cat-cross-white-micro",
+    "name": "Diamante Blanco Micro",
+    "category": "Cruces",
+    "hipfire": {
+      "shape": "Cross",
+      "thickness_preset": "Delicate",
+      "lines": { "length": 2.0, "thickness": 1.5, "gap": 2.0, "opacity": 1.0, "color_rgba": [255, 255, 255, 255], "blur": 0.0, "rotation_deg": 0.0, "cap": "Sharp", "t_shape": "Never" },
+      "dot": { "enabled": false, "size": 1.5, "opacity": 1.0, "color_rgba": [255, 255, 255, 255], "blur": 0.0, "square": true },
+      "outline": { "enabled": true, "thickness": 0.75, "opacity": 0.8, "color_rgba": [0, 0, 0, 255], "blur": 0.0 },
+      "bloom": { "enabled": true, "fire_impulse": 3.0, "hold_max_spread": 8.0, "recovery_speed": 12.0, "scale_custom_asset": false },
+      "asset": { "path": "", "scale": 1.0, "opacity": 1.0, "tint_rgba": null, "rotation_deg": 0.0 },
+      "placement": { "monitor_id": null, "offset_x": 0, "offset_y": 0, "alignment": "CrispPixelSnap" }
+    }
+  },
+  {
+    "id": "cat-cross-white-bold",
+    "name": "Cruz Blanca Marcada",
+    "category": "Cruces",
+    "hipfire": {
+      "shape": "Cross",
+      "thickness_preset": "Defined",
+      "lines": { "length": 5.5, "thickness": 3.0, "gap": 2.5, "opacity": 1.0, "color_rgba": [255, 255, 255, 255], "blur": 0.0, "rotation_deg": 0.0, "cap": "Sharp", "t_shape": "Never" },
+      "dot": { "enabled": false, "size": 2.0, "opacity": 1.0, "color_rgba": [255, 255, 255, 255], "blur": 0.0, "square": true },
+      "outline": { "enabled": true, "thickness": 1.0, "opacity": 0.9, "color_rgba": [0, 0, 0, 255], "blur": 0.0 },
+      "bloom": { "enabled": true, "fire_impulse": 4.5, "hold_max_spread": 12.0, "recovery_speed": 11.0, "scale_custom_asset": false },
+      "asset": { "path": "", "scale": 1.0, "opacity": 1.0, "tint_rgba": null, "rotation_deg": 0.0 },
+      "placement": { "monitor_id": null, "offset_x": 0, "offset_y": 0, "alignment": "CrispPixelSnap" }
+    }
+  },
+  {
+    "id": "cat-cross-green-bold",
+    "name": "Cruz Verde Block",
+    "category": "Cruces",
+    "hipfire": {
+      "shape": "Cross",
+      "thickness_preset": "Defined",
+      "lines": { "length": 5.5, "thickness": 3.0, "gap": 2.5, "opacity": 1.0, "color_rgba": [110, 225, 85, 255], "blur": 0.0, "rotation_deg": 0.0, "cap": "Sharp", "t_shape": "Never" },
+      "dot": { "enabled": false, "size": 2.0, "opacity": 1.0, "color_rgba": [110, 225, 85, 255], "blur": 0.0, "square": true },
+      "outline": { "enabled": true, "thickness": 1.0, "opacity": 0.9, "color_rgba": [0, 0, 0, 255], "blur": 0.0 },
+      "bloom": { "enabled": true, "fire_impulse": 4.5, "hold_max_spread": 12.0, "recovery_speed": 11.0, "scale_custom_asset": false },
+      "asset": { "path": "", "scale": 1.0, "opacity": 1.0, "tint_rgba": null, "rotation_deg": 0.0 },
+      "placement": { "monitor_id": null, "offset_x": 0, "offset_y": 0, "alignment": "CrispPixelSnap" }
+    }
+  },
+  {
+    "id": "cat-cross-cyan-delicate",
+    "name": "Cruz Cian Delicada",
+    "category": "Cruces",
+    "hipfire": {
+      "shape": "Cross",
+      "thickness_preset": "Balanced",
+      "lines": { "length": 4.0, "thickness": 2.0, "gap": 2.5, "opacity": 1.0, "color_rgba": [0, 238, 255, 255], "blur": 0.0, "rotation_deg": 0.0, "cap": "Sharp", "t_shape": "Never" },
+      "dot": { "enabled": false, "size": 2.0, "opacity": 1.0, "color_rgba": [0, 238, 255, 255], "blur": 0.0, "square": true },
+      "outline": { "enabled": true, "thickness": 0.85, "opacity": 0.7, "color_rgba": [0, 0, 0, 255], "blur": 0.0 },
+      "bloom": { "enabled": true, "fire_impulse": 4.0, "hold_max_spread": 11.0, "recovery_speed": 11.0, "scale_custom_asset": false },
+      "asset": { "path": "", "scale": 1.0, "opacity": 1.0, "tint_rgba": null, "rotation_deg": 0.0 },
+      "placement": { "monitor_id": null, "offset_x": 0, "offset_y": 0, "alignment": "CrispPixelSnap" }
+    }
+  },
+  {
+    "id": "cat-cross-cyan-wide",
+    "name": "Cruz Cian Ancha",
+    "category": "Cruces",
+    "hipfire": {
+      "shape": "Cross",
+      "thickness_preset": "Defined",
+      "lines": { "length": 6.0, "thickness": 3.0, "gap": 3.5, "opacity": 1.0, "color_rgba": [0, 235, 255, 255], "blur": 0.0, "rotation_deg": 0.0, "cap": "Sharp", "t_shape": "Never" },
+      "dot": { "enabled": false, "size": 2.0, "opacity": 1.0, "color_rgba": [0, 235, 255, 255], "blur": 0.0, "square": true },
+      "outline": { "enabled": true, "thickness": 1.0, "opacity": 0.85, "color_rgba": [0, 0, 0, 255], "blur": 0.0 },
+      "bloom": { "enabled": true, "fire_impulse": 4.5, "hold_max_spread": 12.0, "recovery_speed": 11.0, "scale_custom_asset": false },
+      "asset": { "path": "", "scale": 1.0, "opacity": 1.0, "tint_rgba": null, "rotation_deg": 0.0 },
+      "placement": { "monitor_id": null, "offset_x": 0, "offset_y": 0, "alignment": "CrispPixelSnap" }
+    }
+  },
+  {
+    "id": "cat-cross-black-reddot",
+    "name": "Cruz Negra + Punto Rojo",
+    "category": "Cruces",
+    "hipfire": {
+      "shape": "Cross",
+      "thickness_preset": "Delicate",
+      "lines": { "length": 5.0, "thickness": 1.5, "gap": 3.0, "opacity": 1.0, "color_rgba": [12, 12, 12, 255], "blur": 0.0, "rotation_deg": 0.0, "cap": "Sharp", "t_shape": "Never" },
+      "dot": { "enabled": true, "size": 2.5, "opacity": 1.0, "color_rgba": [255, 35, 35, 255], "blur": 0.0, "square": true },
+      "outline": { "enabled": false, "thickness": 0.75, "opacity": 0.5, "color_rgba": [255, 255, 255, 255], "blur": 0.0 },
+      "bloom": { "enabled": true, "fire_impulse": 4.0, "hold_max_spread": 11.0, "recovery_speed": 11.0, "scale_custom_asset": false },
+      "asset": { "path": "", "scale": 1.0, "opacity": 1.0, "tint_rgba": null, "rotation_deg": 0.0 },
+      "placement": { "monitor_id": null, "offset_x": 0, "offset_y": 0, "alignment": "CrispPixelSnap" }
+    }
+  },
+  {
+    "id": "cat-cross-purple-plus",
+    "name": "Más (+) Morado",
+    "category": "Cruces",
+    "hipfire": {
+      "shape": "Cross",
+      "thickness_preset": "Balanced",
+      "lines": { "length": 4.5, "thickness": 2.0, "gap": 0.0, "opacity": 1.0, "color_rgba": [155, 65, 255, 255], "blur": 0.0, "rotation_deg": 0.0, "cap": "Sharp", "t_shape": "Never" },
+      "dot": { "enabled": false, "size": 2.0, "opacity": 1.0, "color_rgba": [155, 65, 255, 255], "blur": 0.0, "square": true },
+      "outline": { "enabled": true, "thickness": 0.75, "opacity": 0.65, "color_rgba": [0, 0, 0, 255], "blur": 0.0 },
+      "bloom": { "enabled": true, "fire_impulse": 3.5, "hold_max_spread": 9.0, "recovery_speed": 12.0, "scale_custom_asset": false },
+      "asset": { "path": "", "scale": 1.0, "opacity": 1.0, "tint_rgba": null, "rotation_deg": 0.0 },
+      "placement": { "monitor_id": null, "offset_x": 0, "offset_y": 0, "alignment": "CrispPixelSnap" }
+    }
+  },
+  {
+    "id": "cat-cross-t-green-cyan",
+    "name": "T-Invertida Verde + Cian",
+    "category": "Cruces",
+    "hipfire": {
+      "shape": "Cross",
+      "thickness_preset": "Balanced",
+      "lines": { "length": 5.5, "thickness": 2.0, "gap": 3.0, "opacity": 1.0, "color_rgba": [110, 235, 35, 255], "blur": 0.0, "rotation_deg": 0.0, "cap": "Sharp", "t_shape": "Always" },
+      "dot": { "enabled": true, "size": 2.2, "opacity": 1.0, "color_rgba": [0, 235, 255, 255], "blur": 0.0, "square": false },
+      "outline": { "enabled": true, "thickness": 0.85, "opacity": 0.75, "color_rgba": [0, 0, 0, 255], "blur": 0.0 },
+      "bloom": { "enabled": true, "fire_impulse": 4.0, "hold_max_spread": 11.0, "recovery_speed": 11.0, "scale_custom_asset": false },
+      "asset": { "path": "", "scale": 1.0, "opacity": 1.0, "tint_rgba": null, "rotation_deg": 0.0 },
+      "placement": { "monitor_id": null, "offset_x": 0, "offset_y": 0, "alignment": "CrispPixelSnap" }
+    }
+  },
+  {
+    "id": "cat-cross-white-pink-glow",
+    "name": "Cruz Blanca Borde Rosa",
+    "category": "Cruces",
+    "hipfire": {
+      "shape": "Cross",
+      "thickness_preset": "Balanced",
+      "lines": { "length": 4.5, "thickness": 2.0, "gap": 2.5, "opacity": 1.0, "color_rgba": [255, 255, 255, 255], "blur": 0.0, "rotation_deg": 0.0, "cap": "Sharp", "t_shape": "Never" },
+      "dot": { "enabled": false, "size": 2.0, "opacity": 1.0, "color_rgba": [255, 255, 255, 255], "blur": 0.0, "square": true },
+      "outline": { "enabled": true, "thickness": 1.5, "opacity": 0.9, "color_rgba": [210, 0, 115, 255], "blur": 0.0 },
+      "bloom": { "enabled": true, "fire_impulse": 4.0, "hold_max_spread": 11.0, "recovery_speed": 11.0, "scale_custom_asset": false },
+      "asset": { "path": "", "scale": 1.0, "opacity": 1.0, "tint_rgba": null, "rotation_deg": 0.0 },
+      "placement": { "monitor_id": null, "offset_x": 0, "offset_y": 0, "alignment": "CrispPixelSnap" }
+    }
+  },
+  {
+    "id": "cat-cross-gray-pinkdot",
+    "name": "Cruz Gris Fina + Rosa",
+    "category": "Cruces",
+    "hipfire": {
+      "shape": "Cross",
+      "thickness_preset": "Delicate",
+      "lines": { "length": 9.0, "thickness": 1.0, "gap": 4.0, "opacity": 0.85, "color_rgba": [115, 115, 120, 255], "blur": 0.0, "rotation_deg": 0.0, "cap": "Sharp", "t_shape": "Never" },
+      "dot": { "enabled": true, "size": 2.0, "opacity": 1.0, "color_rgba": [235, 45, 135, 255], "blur": 0.0, "square": false },
+      "outline": { "enabled": false, "thickness": 0.7, "opacity": 0.4, "color_rgba": [0, 0, 0, 255], "blur": 0.0 },
+      "bloom": { "enabled": true, "fire_impulse": 4.0, "hold_max_spread": 12.0, "recovery_speed": 11.0, "scale_custom_asset": false },
+      "asset": { "path": "", "scale": 1.0, "opacity": 1.0, "tint_rgba": null, "rotation_deg": 0.0 },
+      "placement": { "monitor_id": null, "offset_x": 0, "offset_y": 0, "alignment": "CrispPixelSnap" }
+    }
+  },
+  {
+    "id": "cat-spec-brackets-red",
+    "name": "Corchetes Rojos + Cuadro",
+    "category": "Especiales",
+    "hipfire": {
+      "shape": "Brackets",
+      "thickness_preset": "Balanced",
+      "lines": { "length": 7.0, "thickness": 1.5, "gap": 5.0, "opacity": 1.0, "color_rgba": [255, 35, 30, 255], "blur": 0.0, "rotation_deg": 0.0, "cap": "Sharp", "t_shape": "Never" },
+      "dot": { "enabled": true, "size": 3.5, "opacity": 1.0, "color_rgba": [255, 35, 30, 255], "blur": 0.0, "square": true },
+      "outline": { "enabled": false, "thickness": 0.8, "opacity": 0.6, "color_rgba": [0, 0, 0, 255], "blur": 0.0 },
+      "bloom": { "enabled": true, "fire_impulse": 4.0, "hold_max_spread": 11.0, "recovery_speed": 11.0, "scale_custom_asset": false },
+      "asset": { "path": "", "scale": 1.0, "opacity": 1.0, "tint_rgba": null, "rotation_deg": 0.0 },
+      "placement": { "monitor_id": null, "offset_x": 0, "offset_y": 0, "alignment": "CrispPixelSnap" }
+    }
+  },
+  {
+    "id": "cat-spec-wings-red",
+    "name": "Alas Rojas + Punto Blanco",
+    "category": "Especiales",
+    "hipfire": {
+      "shape": "Wings",
+      "thickness_preset": "Balanced",
+      "lines": { "length": 8.0, "thickness": 2.0, "gap": 3.0, "opacity": 1.0, "color_rgba": [235, 25, 25, 255], "blur": 0.0, "rotation_deg": 0.0, "cap": "SoftRound", "t_shape": "Never" },
+      "dot": { "enabled": true, "size": 2.2, "opacity": 1.0, "color_rgba": [255, 255, 255, 255], "blur": 0.0, "square": false },
+      "outline": { "enabled": true, "thickness": 0.85, "opacity": 0.85, "color_rgba": [0, 0, 0, 255], "blur": 0.0 },
+      "bloom": { "enabled": true, "fire_impulse": 3.5, "hold_max_spread": 10.0, "recovery_speed": 11.0, "scale_custom_asset": false },
+      "asset": { "path": "", "scale": 1.0, "opacity": 1.0, "tint_rgba": null, "rotation_deg": 0.0 },
+      "placement": { "monitor_id": null, "offset_x": 0, "offset_y": 0, "alignment": "CrispPixelSnap" }
+    }
+  },
+  {
+    "id": "cat-spec-inv-v-red-green",
+    "name": "Patas Rojas + Punto Verde",
+    "category": "Especiales",
+    "hipfire": {
+      "shape": "InvertedV",
+      "thickness_preset": "Delicate",
+      "lines": { "length": 6.5, "thickness": 1.2, "gap": 4.0, "opacity": 1.0, "color_rgba": [245, 30, 30, 255], "blur": 0.0, "rotation_deg": 0.0, "cap": "SoftRound", "t_shape": "Never" },
+      "dot": { "enabled": true, "size": 2.2, "opacity": 1.0, "color_rgba": [0, 215, 110, 255], "blur": 0.0, "square": false },
+      "outline": { "enabled": false, "thickness": 0.75, "opacity": 0.6, "color_rgba": [0, 0, 0, 255], "blur": 0.0 },
+      "bloom": { "enabled": true, "fire_impulse": 3.5, "hold_max_spread": 10.0, "recovery_speed": 11.0, "scale_custom_asset": false },
+      "asset": { "path": "", "scale": 1.0, "opacity": 1.0, "tint_rgba": null, "rotation_deg": 0.0 },
+      "placement": { "monitor_id": null, "offset_x": 0, "offset_y": 0, "alignment": "CrispPixelSnap" }
+    }
+  },
+  {
+    "id": "cat-spec-target-red",
+    "name": "Diana Roja",
+    "category": "Especiales",
+    "hipfire": {
+      "shape": "TargetCircle",
+      "thickness_preset": "Balanced",
+      "lines": { "length": 5.5, "thickness": 2.0, "gap": 3.0, "opacity": 1.0, "color_rgba": [245, 25, 25, 255], "blur": 0.0, "rotation_deg": 0.0, "cap": "Sharp", "t_shape": "Never" },
+      "dot": { "enabled": false, "size": 2.0, "opacity": 1.0, "color_rgba": [245, 25, 25, 255], "blur": 0.0, "square": false },
+      "outline": { "enabled": true, "thickness": 0.85, "opacity": 0.75, "color_rgba": [0, 0, 0, 255], "blur": 0.0 },
+      "bloom": { "enabled": true, "fire_impulse": 3.5, "hold_max_spread": 10.0, "recovery_speed": 11.0, "scale_custom_asset": false },
+      "asset": { "path": "", "scale": 1.0, "opacity": 1.0, "tint_rgba": null, "rotation_deg": 0.0 },
+      "placement": { "monitor_id": null, "offset_x": 0, "offset_y": 0, "alignment": "CrispPixelSnap" }
+    }
+  },
+  {
+    "id": "cat-spec-x-white",
+    "name": "Cruz X Blanca Fina",
+    "category": "Especiales",
+    "hipfire": {
+      "shape": "DiagonalX",
+      "thickness_preset": "Delicate",
+      "lines": { "length": 5.0, "thickness": 1.5, "gap": 2.5, "opacity": 1.0, "color_rgba": [255, 255, 255, 255], "blur": 0.0, "rotation_deg": 0.0, "cap": "SoftRound", "t_shape": "Never" },
+      "dot": { "enabled": false, "size": 1.5, "opacity": 1.0, "color_rgba": [255, 255, 255, 255], "blur": 0.0, "square": false },
+      "outline": { "enabled": true, "thickness": 0.7, "opacity": 0.65, "color_rgba": [0, 0, 0, 255], "blur": 0.0 },
+      "bloom": { "enabled": true, "fire_impulse": 3.5, "hold_max_spread": 10.0, "recovery_speed": 11.0, "scale_custom_asset": false },
+      "asset": { "path": "", "scale": 1.0, "opacity": 1.0, "tint_rgba": null, "rotation_deg": 0.0 },
+      "placement": { "monitor_id": null, "offset_x": 0, "offset_y": 0, "alignment": "CrispPixelSnap" }
+    }
+  },
+  {
+    "id": "cat-spec-tapered-sniper",
+    "name": "Sniper Afilada + Rojo",
+    "category": "Especiales",
+    "hipfire": {
+      "shape": "TaperedCross",
+      "thickness_preset": "Balanced",
+      "lines": { "length": 9.0, "thickness": 2.0, "gap": 3.5, "opacity": 1.0, "color_rgba": [245, 245, 245, 255], "blur": 0.0, "rotation_deg": 0.0, "cap": "Sharp", "t_shape": "Never" },
+      "dot": { "enabled": true, "size": 2.5, "opacity": 1.0, "color_rgba": [255, 35, 35, 255], "blur": 0.0, "square": false },
+      "outline": { "enabled": true, "thickness": 0.75, "opacity": 0.75, "color_rgba": [0, 0, 0, 255], "blur": 0.0 },
+      "bloom": { "enabled": true, "fire_impulse": 4.0, "hold_max_spread": 11.0, "recovery_speed": 11.0, "scale_custom_asset": false },
+      "asset": { "path": "", "scale": 1.0, "opacity": 1.0, "tint_rgba": null, "rotation_deg": 0.0 },
+      "placement": { "monitor_id": null, "offset_x": 0, "offset_y": 0, "alignment": "CrispPixelSnap" }
+    }
+  },
+  {
+    "id": "cat-spec-ring-green-micro",
+    "name": "Aro Verde Micro",
+    "category": "Especiales",
+    "hipfire": {
+      "shape": "Ring",
+      "thickness_preset": "Delicate",
+      "lines": { "length": 3.5, "thickness": 1.3, "gap": 1.5, "opacity": 1.0, "color_rgba": [40, 255, 80, 255], "blur": 0.0, "rotation_deg": 0.0, "cap": "SoftRound", "t_shape": "Never" },
+      "dot": { "enabled": false, "size": 1.5, "opacity": 1.0, "color_rgba": [40, 255, 80, 255], "blur": 0.0, "square": false },
+      "outline": { "enabled": true, "thickness": 0.7, "opacity": 0.6, "color_rgba": [0, 0, 0, 255], "blur": 0.0 },
+      "bloom": { "enabled": true, "fire_impulse": 3.0, "hold_max_spread": 9.0, "recovery_speed": 11.0, "scale_custom_asset": false },
+      "asset": { "path": "", "scale": 1.0, "opacity": 1.0, "tint_rgba": null, "rotation_deg": 0.0 },
+      "placement": { "monitor_id": null, "offset_x": 0, "offset_y": 0, "alignment": "CrispPixelSnap" }
+    }
+  },
+  {
+    "id": "cat-spec-target-white",
+    "name": "Diana Blanca Micro",
+    "category": "Especiales",
+    "hipfire": {
+      "shape": "TargetCircle",
+      "thickness_preset": "Delicate",
+      "lines": { "length": 3.5, "thickness": 1.2, "gap": 1.5, "opacity": 1.0, "color_rgba": [255, 255, 255, 255], "blur": 0.0, "rotation_deg": 0.0, "cap": "Sharp", "t_shape": "Never" },
+      "dot": { "enabled": false, "size": 1.5, "opacity": 1.0, "color_rgba": [255, 255, 255, 255], "blur": 0.0, "square": false },
+      "outline": { "enabled": true, "thickness": 0.75, "opacity": 0.75, "color_rgba": [0, 0, 0, 255], "blur": 0.0 },
+      "bloom": { "enabled": true, "fire_impulse": 3.0, "hold_max_spread": 9.0, "recovery_speed": 11.0, "scale_custom_asset": false },
+      "asset": { "path": "", "scale": 1.0, "opacity": 1.0, "tint_rgba": null, "rotation_deg": 0.0 },
+      "placement": { "monitor_id": null, "offset_x": 0, "offset_y": 0, "alignment": "CrispPixelSnap" }
+    }
+  },
+  {
+    "id": "cat-spec-x-red-outline",
+    "name": "Cruz X Roja Contorno",
+    "category": "Especiales",
+    "hipfire": {
+      "shape": "DiagonalX",
+      "thickness_preset": "Balanced",
+      "lines": { "length": 4.5, "thickness": 1.8, "gap": 1.5, "opacity": 1.0, "color_rgba": [245, 30, 25, 255], "blur": 0.0, "rotation_deg": 0.0, "cap": "SoftRound", "t_shape": "Never" },
+      "dot": { "enabled": false, "size": 2.0, "opacity": 1.0, "color_rgba": [245, 30, 25, 255], "blur": 0.0, "square": false },
+      "outline": { "enabled": true, "thickness": 0.9, "opacity": 0.9, "color_rgba": [0, 0, 0, 255], "blur": 0.0 },
+      "bloom": { "enabled": true, "fire_impulse": 3.5, "hold_max_spread": 10.0, "recovery_speed": 11.0, "scale_custom_asset": false },
+      "asset": { "path": "", "scale": 1.0, "opacity": 1.0, "tint_rgba": null, "rotation_deg": 0.0 },
+      "placement": { "monitor_id": null, "offset_x": 0, "offset_y": 0, "alignment": "CrispPixelSnap" }
+    }
+  },
+  {
+    "id": "cat-spec-inv-v-cyan",
+    "name": "Patas Cian + Punto",
+    "category": "Especiales",
+    "hipfire": {
+      "shape": "InvertedV",
+      "thickness_preset": "Balanced",
+      "lines": { "length": 5.0, "thickness": 1.8, "gap": 4.5, "opacity": 0.95, "color_rgba": [175, 235, 255, 255], "blur": 0.0, "rotation_deg": 0.0, "cap": "SoftRound", "t_shape": "Never" },
+      "dot": { "enabled": true, "size": 2.6, "opacity": 1.0, "color_rgba": [0, 255, 195, 255], "blur": 0.0, "square": false },
+      "outline": { "enabled": true, "thickness": 0.7, "opacity": 0.55, "color_rgba": [0, 0, 0, 255], "blur": 0.0 },
+      "bloom": { "enabled": true, "fire_impulse": 3.5, "hold_max_spread": 10.0, "recovery_speed": 11.0, "scale_custom_asset": false },
+      "asset": { "path": "", "scale": 1.0, "opacity": 1.0, "tint_rgba": null, "rotation_deg": 0.0 },
+      "placement": { "monitor_id": null, "offset_x": 0, "offset_y": 0, "alignment": "CrispPixelSnap" }
+    }
+  },
+  {
+    "id": "cat-spec-ring-white",
+    "name": "Aro Blanco Fino",
+    "category": "Especiales",
+    "hipfire": {
+      "shape": "Ring",
+      "thickness_preset": "Delicate",
+      "lines": { "length": 4.5, "thickness": 1.4, "gap": 2.0, "opacity": 1.0, "color_rgba": [255, 255, 255, 255], "blur": 0.0, "rotation_deg": 0.0, "cap": "SoftRound", "t_shape": "Never" },
+      "dot": { "enabled": false, "size": 1.5, "opacity": 1.0, "color_rgba": [255, 255, 255, 255], "blur": 0.0, "square": false },
+      "outline": { "enabled": true, "thickness": 0.7, "opacity": 0.65, "color_rgba": [0, 0, 0, 255], "blur": 0.0 },
+      "bloom": { "enabled": true, "fire_impulse": 3.5, "hold_max_spread": 10.0, "recovery_speed": 11.0, "scale_custom_asset": false },
+      "asset": { "path": "", "scale": 1.0, "opacity": 1.0, "tint_rgba": null, "rotation_deg": 0.0 },
+      "placement": { "monitor_id": null, "offset_x": 0, "offset_y": 0, "alignment": "CrispPixelSnap" }
+    }
+  },
+  {
+    "id": "cat-spec-x-cyan-reddot",
+    "name": "Cruz X Cian + Punto Rojo",
+    "category": "Especiales",
+    "hipfire": {
+      "shape": "DiagonalX",
+      "thickness_preset": "Balanced",
+      "lines": { "length": 8.0, "thickness": 1.8, "gap": 4.0, "opacity": 1.0, "color_rgba": [0, 235, 235, 255], "blur": 0.0, "rotation_deg": 0.0, "cap": "SoftRound", "t_shape": "Never" },
+      "dot": { "enabled": true, "size": 2.4, "opacity": 1.0, "color_rgba": [255, 35, 35, 255], "blur": 0.0, "square": false },
+      "outline": { "enabled": true, "thickness": 0.75, "opacity": 0.65, "color_rgba": [0, 0, 0, 255], "blur": 0.0 },
+      "bloom": { "enabled": true, "fire_impulse": 4.0, "hold_max_spread": 12.0, "recovery_speed": 11.0, "scale_custom_asset": false },
+      "asset": { "path": "", "scale": 1.0, "opacity": 1.0, "tint_rgba": null, "rotation_deg": 0.0 },
+      "placement": { "monitor_id": null, "offset_x": 0, "offset_y": 0, "alignment": "CrispPixelSnap" }
+    }
+  },
+  {
+    "id": "cat-spec-ring-green-dot",
+    "name": "Aro Verde + Punto",
+    "category": "Especiales",
+    "hipfire": {
+      "shape": "Ring",
+      "thickness_preset": "Delicate",
+      "lines": { "length": 8.5, "thickness": 1.2, "gap": 4.0, "opacity": 0.95, "color_rgba": [45, 245, 70, 255], "blur": 0.0, "rotation_deg": 0.0, "cap": "SoftRound", "t_shape": "Never" },
+      "dot": { "enabled": true, "size": 2.0, "opacity": 1.0, "color_rgba": [45, 245, 70, 255], "blur": 0.0, "square": false },
+      "outline": { "enabled": true, "thickness": 0.65, "opacity": 0.5, "color_rgba": [0, 0, 0, 255], "blur": 0.0 },
+      "bloom": { "enabled": true, "fire_impulse": 3.5, "hold_max_spread": 11.0, "recovery_speed": 11.0, "scale_custom_asset": false },
+      "asset": { "path": "", "scale": 1.0, "opacity": 1.0, "tint_rgba": null, "rotation_deg": 0.0 },
+      "placement": { "monitor_id": null, "offset_x": 0, "offset_y": 0, "alignment": "CrispPixelSnap" }
+    }
+  },
+  {
+    "id": "cat-spec-chevron-green",
+    "name": "Chevron (^) Verde",
+    "category": "Especiales",
+    "hipfire": {
+      "shape": "Chevron",
+      "thickness_preset": "Balanced",
+      "lines": { "length": 5.0, "thickness": 1.8, "gap": 2.0, "opacity": 1.0, "color_rgba": [75, 245, 45, 255], "blur": 0.0, "rotation_deg": 0.0, "cap": "SoftRound", "t_shape": "Never" },
+      "dot": { "enabled": false, "size": 2.0, "opacity": 1.0, "color_rgba": [75, 245, 45, 255], "blur": 0.0, "square": false },
+      "outline": { "enabled": true, "thickness": 0.9, "opacity": 0.9, "color_rgba": [0, 0, 0, 255], "blur": 0.0 },
+      "bloom": { "enabled": false, "fire_impulse": 2.0, "hold_max_spread": 6.0, "recovery_speed": 10.0, "scale_custom_asset": false },
+      "asset": { "path": "", "scale": 1.0, "opacity": 1.0, "tint_rgba": null, "rotation_deg": 0.0 },
+      "placement": { "monitor_id": null, "offset_x": 0, "offset_y": 0, "alignment": "CrispPixelSnap" }
+    }
+  },
+  {
+    "id": "cat-spec-inv-v-green-purple",
+    "name": "Patas Verdes + Morado",
+    "category": "Especiales",
+    "hipfire": {
+      "shape": "InvertedV",
+      "thickness_preset": "Balanced",
+      "lines": { "length": 7.5, "thickness": 1.8, "gap": 4.0, "opacity": 1.0, "color_rgba": [95, 245, 40, 255], "blur": 0.0, "rotation_deg": 0.0, "cap": "SoftRound", "t_shape": "Never" },
+      "dot": { "enabled": true, "size": 2.8, "opacity": 1.0, "color_rgba": [125, 65, 165, 255], "blur": 0.0, "square": false },
+      "outline": { "enabled": true, "thickness": 0.75, "opacity": 0.65, "color_rgba": [0, 0, 0, 255], "blur": 0.0 },
+      "bloom": { "enabled": true, "fire_impulse": 3.5, "hold_max_spread": 10.0, "recovery_speed": 11.0, "scale_custom_asset": false },
+      "asset": { "path": "", "scale": 1.0, "opacity": 1.0, "tint_rgba": null, "rotation_deg": 0.0 },
+      "placement": { "monitor_id": null, "offset_x": 0, "offset_y": 0, "alignment": "CrispPixelSnap" }
+    }
+  },
+  {
+    "id": "cat-spec-black-sq-red-ticks",
+    "name": "Cuadro Negro + Ticks Rojos",
+    "category": "Especiales",
+    "hipfire": {
+      "shape": "Cross",
+      "thickness_preset": "Delicate",
+      "lines": { "length": 2.5, "thickness": 1.5, "gap": 4.5, "opacity": 1.0, "color_rgba": [245, 35, 30, 255], "blur": 0.0, "rotation_deg": 0.0, "cap": "Sharp", "t_shape": "Never" },
+      "dot": { "enabled": true, "size": 3.5, "opacity": 1.0, "color_rgba": [15, 15, 15, 255], "blur": 0.0, "square": true },
+      "outline": { "enabled": false, "thickness": 0.7, "opacity": 0.5, "color_rgba": [0, 0, 0, 255], "blur": 0.0 },
+      "bloom": { "enabled": true, "fire_impulse": 3.5, "hold_max_spread": 10.0, "recovery_speed": 11.0, "scale_custom_asset": false },
+      "asset": { "path": "", "scale": 1.0, "opacity": 1.0, "tint_rgba": null, "rotation_deg": 0.0 },
+      "placement": { "monitor_id": null, "offset_x": 0, "offset_y": 0, "alignment": "CrispPixelSnap" }
+    }
+  }
+]

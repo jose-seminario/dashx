@@ -1,16 +1,17 @@
+use std::collections::HashMap;
 use std::path::PathBuf;
 
-use eframe::egui::{self, Color32, Key, PointerButton, RichText, ViewportCommand};
+use eframe::egui::{self, Color32, Key, PointerButton, Pos2, Rect, RichText, Sense, Stroke, TextureHandle, TextureOptions, Vec2, ViewportCommand};
 
 use crate::config::model::{
-    builtin_presets, AdsAction, AdsTrigger, AppConfig, CenterAlignment, CrosshairShape,
-    KeyBinding, LineCapStyle, Profile, TShapeMode, ThicknessPreset,
+    builtin_catalog, AdsAction, AdsTrigger, AppConfig, CatalogItem, CenterAlignment,
+    CrosshairShape, KeyBinding, LineCapStyle, TShapeMode, ThicknessPreset,
 };
 use crate::config::persistence::{
     assets_dir, config_file_path, load_config_from, save_config_atomic, set_autostart_enabled,
 };
 use crate::config::share::{decode_dx1, encode_dx1, export_profile_svg};
-use crate::editor::preview::CrosshairPreviewWidget;
+use crate::editor::preview::{pixmap_to_color_image, CrosshairPreviewWidget};
 use crate::ipc::pipe::{IpcMessage, PipeClient};
 use crate::overlay::win32_window::{enumerate_monitors, MonitorInfo};
 use crate::renderer::assets::LoadedAsset;
@@ -20,8 +21,36 @@ use crate::renderer::skia::{render_crosshair_rgba, save_pixmap_png, RenderState}
 enum EditorTab {
     Hipfire,
     Ads,
+    Catalog,
     ActivationAndScreen,
-    Presets,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum CatalogFilter {
+    All,
+    Dots,
+    Crosses,
+    Special,
+}
+
+impl CatalogFilter {
+    fn label(self) -> &'static str {
+        match self {
+            Self::All => "Todas (40)",
+            Self::Dots => "Puntos (8)",
+            Self::Crosses => "Cruces (16)",
+            Self::Special => "Especiales (16)",
+        }
+    }
+
+    fn matches(self, category: &str) -> bool {
+        match self {
+            Self::All => true,
+            Self::Dots => category == "Puntos",
+            Self::Crosses => category == "Cruces",
+            Self::Special => category == "Especiales",
+        }
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -46,6 +75,10 @@ pub struct DashXEditorApp {
     preview_on_screen: bool,
     dirty_preview: bool,
     saved_and_closing: bool,
+    catalog: Vec<CatalogItem>,
+    catalog_filter: CatalogFilter,
+    catalog_thumbs: HashMap<String, TextureHandle>,
+    selected_catalog_id: Option<String>,
 }
 
 impl DashXEditorApp {
@@ -69,6 +102,10 @@ impl DashXEditorApp {
             preview_on_screen: false,
             dirty_preview: true,
             saved_and_closing: false,
+            catalog: builtin_catalog(),
+            catalog_filter: CatalogFilter::All,
+            catalog_thumbs: HashMap::new(),
+            selected_catalog_id: None,
         };
         app.reload_asset_if_needed();
         app
@@ -295,7 +332,11 @@ impl DashXEditorApp {
                 if ui.selectable_label(cur_preset == preset, label).clicked() {
                     let p = self.config.active_profile_mut();
                     p.hipfire.thickness_preset = preset;
-                    p.hipfire.lines.thickness = preset.resolve_thickness();
+                    let t = preset.resolve_thickness();
+                    p.hipfire.lines.thickness = t;
+                    if p.hipfire.shape == CrosshairShape::DotOnly {
+                        p.hipfire.dot.size = (t + 0.5).clamp(1.2, 5.0);
+                    }
                     let (ow, oa) = preset.default_outline();
                     p.hipfire.outline.thickness = ow;
                     p.hipfire.outline.opacity = oa;
@@ -369,6 +410,10 @@ impl DashXEditorApp {
                 (CrosshairShape::Chevron, "Chevron (^)"),
                 (CrosshairShape::DiagonalX, "Cruz Diagonal (X)"),
                 (CrosshairShape::Brackets, "Corchetes ([ ])"),
+                (CrosshairShape::InvertedV, "Patas en ángulo (/ \\)"),
+                (CrosshairShape::TaperedCross, "Sniper Afilada"),
+                (CrosshairShape::Wings, "Alas Tácticas"),
+                (CrosshairShape::TargetCircle, "Diana (Aro + Ticks)"),
                 (CrosshairShape::CustomAsset, "Imagen / SVG propio"),
             ];
             let cur_label = shapes
@@ -812,24 +857,128 @@ impl DashXEditorApp {
         }
     }
 
-    fn render_presets_tab(&mut self, ui: &mut egui::Ui) {
-        ui.label(RichText::new("Haz clic para aplicar un diseño base al perfil actual:").weak());
-        ui.add_space(6.0);
-        let presets: Vec<Profile> = builtin_presets();
-        let mut applied = None;
-        egui::ScrollArea::vertical().max_height(320.0).show(ui, |ui| {
-            for pr in &presets {
-                if ui.button(&pr.name).clicked() {
-                    applied = Some(pr.clone());
-                }
+    fn render_catalog_tab(&mut self, ctx: &egui::Context, ui: &mut egui::Ui) {
+        ui.horizontal_wrapped(|ui| {
+            for f in [
+                CatalogFilter::All,
+                CatalogFilter::Dots,
+                CatalogFilter::Crosses,
+                CatalogFilter::Special,
+            ] {
+                ui.selectable_value(&mut self.catalog_filter, f, f.label());
             }
         });
-        if let Some(pr) = applied {
+        ui.label(
+            RichText::new(
+                "Haz clic en cualquier mira para usarla (tu punto ADS al apuntar se mantiene). Luego ajusta el tamaño arriba o en Mira de Cadera.",
+            )
+            .small()
+            .weak(),
+        );
+        ui.add_space(6.0);
+
+        let template_ads = self.config.active_profile().ads.clone();
+        let mut chosen: Option<CatalogItem> = None;
+        let filtered: Vec<CatalogItem> = self
+            .catalog
+            .iter()
+            .filter(|item| self.catalog_filter.matches(&item.category))
+            .cloned()
+            .collect();
+
+        // Ensure thumbnails exist once per catalog item
+        for item in &filtered {
+            if !self.catalog_thumbs.contains_key(&item.id) {
+                let dummy = crate::config::model::Profile {
+                    id: item.id.clone(),
+                    name: item.name.clone(),
+                    exe_filters: Vec::new(),
+                    hipfire: item.hipfire.clone(),
+                    ads: template_ads.clone(),
+                };
+                let pix = render_crosshair_rgba(&dummy, RenderState::default(), None);
+                let img = pixmap_to_color_image(&pix);
+                let tex = ctx.load_texture(
+                    format!("cat_thumb_{}", item.id),
+                    img,
+                    TextureOptions::NEAREST,
+                );
+                self.catalog_thumbs.insert(item.id.clone(), tex);
+            }
+        }
+
+        let cols = ((ui.available_width() / 116.0).floor() as usize).clamp(2, 4);
+        egui::ScrollArea::vertical()
+            .id_salt("catalog_scroll")
+            .max_height(360.0)
+            .show(ui, |ui| {
+            for row in filtered.chunks(cols) {
+                ui.horizontal(|ui| {
+                    let card_w = ((ui.available_width() - (cols as f32 - 1.0) * 8.0) / cols as f32)
+                        .max(92.0);
+                    for item in row {
+                        let is_selected = self.selected_catalog_id.as_deref() == Some(&item.id);
+                        let card_size = Vec2::new(card_w, 92.0);
+                        let (rect, resp) = ui.allocate_exact_size(card_size, Sense::click());
+                        let painter = ui.painter_at(rect);
+
+                        let bg = if is_selected {
+                            Color32::from_rgb(38, 46, 56)
+                        } else if resp.hovered() {
+                            Color32::from_rgb(34, 36, 41)
+                        } else {
+                            Color32::from_rgb(26, 27, 30)
+                        };
+                        let border = if is_selected {
+                            Stroke::new(1.5, Color32::from_rgb(0, 225, 170))
+                        } else if resp.hovered() {
+                            Stroke::new(1.0, Color32::from_gray(95))
+                        } else {
+                            Stroke::new(1.0, Color32::from_gray(52))
+                        };
+                        painter.rect_filled(rect, 6.0, bg);
+                        painter.rect_stroke(rect, 6.0, border, egui::StrokeKind::Inside);
+
+                        if let Some(tex) = self.catalog_thumbs.get(&item.id) {
+                            let icon_center = Pos2::new(rect.center().x, rect.top() + 36.0);
+                            let sz = tex.resolution_vec2().min(Vec2::splat(56.0));
+                            let icon_rect = Rect::from_center_size(icon_center, sz);
+                            painter.image(
+                                tex.id(),
+                                icon_rect,
+                                Rect::from_min_max(Pos2::ZERO, Pos2::new(1.0, 1.0)),
+                                Color32::WHITE,
+                            );
+                        }
+
+                        painter.text(
+                            Pos2::new(rect.center().x, rect.bottom() - 12.0),
+                            egui::Align2::CENTER_CENTER,
+                            &item.name,
+                            egui::FontId::proportional(10.5),
+                            Color32::from_gray(205),
+                        );
+
+                        if resp.clicked() {
+                            chosen = Some(item.clone());
+                        }
+                    }
+                });
+                ui.add_space(6.0);
+            }
+        });
+
+        if let Some(item) = chosen {
             let cur = self.config.active_profile_mut();
-            cur.hipfire = pr.hipfire;
-            cur.ads = pr.ads;
+            let preserved_placement = cur.hipfire.placement.clone();
+            cur.hipfire = item.hipfire.clone();
+            cur.hipfire.placement = preserved_placement;
+            self.selected_catalog_id = Some(item.id);
             self.push_live_preview();
-            self.set_status(format!("Preset '{}' aplicado", pr.name), false);
+            self.set_status(
+                format!("'{}' aplicada (punto ADS conservado)", item.name),
+                false,
+            );
         }
     }
 }
@@ -860,19 +1009,23 @@ impl eframe::App for DashXEditorApp {
         egui::CentralPanel::default().show(ui, |ui| {
             ui.columns(2, |cols| {
                 // Left column: Tabs + Controls
-                cols[0].horizontal(|ui| {
+                cols[0].horizontal_wrapped(|ui| {
                     ui.selectable_value(&mut self.tab, EditorTab::Hipfire, "Mira de Cadera");
                     ui.selectable_value(&mut self.tab, EditorTab::Ads, "Al Apuntar (ADS)");
+                    ui.selectable_value(&mut self.tab, EditorTab::Catalog, "Catálogo");
                     ui.selectable_value(&mut self.tab, EditorTab::ActivationAndScreen, "Activación & Pantalla");
-                    ui.selectable_value(&mut self.tab, EditorTab::Presets, "Presets");
                 });
                 cols[0].separator();
-                egui::ScrollArea::vertical().show(&mut cols[0], |ui| match self.tab {
-                    EditorTab::Hipfire => self.render_hipfire_tab(ui),
-                    EditorTab::Ads => self.render_ads_tab(ui),
-                    EditorTab::ActivationAndScreen => self.render_activation_tab(ui),
-                    EditorTab::Presets => self.render_presets_tab(ui),
-                });
+                if self.tab == EditorTab::Catalog {
+                    self.render_catalog_tab(&ctx, &mut cols[0]);
+                } else {
+                    egui::ScrollArea::vertical().show(&mut cols[0], |ui| match self.tab {
+                        EditorTab::Hipfire => self.render_hipfire_tab(ui),
+                        EditorTab::Ads => self.render_ads_tab(ui),
+                        EditorTab::ActivationAndScreen => self.render_activation_tab(ui),
+                        EditorTab::Catalog => {}
+                    });
+                }
 
                 // Right column: Live tiny-skia preview + Options Legend
                 let profile_snap = self.config.active_profile().clone();

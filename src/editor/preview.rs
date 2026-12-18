@@ -210,7 +210,7 @@ impl CrosshairPreviewWidget {
     }
 }
 
-fn pixmap_to_color_image(pix: &Pixmap) -> ColorImage {
+pub fn pixmap_to_color_image(pix: &Pixmap) -> ColorImage {
     let w = pix.width() as usize;
     let h = pix.height() as usize;
     let mut pixels = Vec::with_capacity(w * h);
