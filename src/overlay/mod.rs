@@ -9,11 +9,13 @@ use std::path::PathBuf;
 use std::process::{Child, Command};
 use std::time::Instant;
 
+use windows::core::w;
 use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, WPARAM};
 use windows::Win32::UI::WindowsAndMessaging::{
-    DefWindowProcW, DispatchMessageW, GetMessageW, KillTimer, PostQuitMessage, SetTimer,
-    TranslateMessage, MSG, WM_COMMAND, WM_DESTROY, WM_DISPLAYCHANGE, WM_INPUT, WM_LBUTTONDBLCLK,
-    WM_LBUTTONUP, WM_RBUTTONUP, WM_TIMER,
+    DefWindowProcW, DispatchMessageW, FindWindowW, GetMessageW, KillTimer, PostQuitMessage,
+    SetForegroundWindow, SetTimer, ShowWindow, TranslateMessage, MSG, SW_RESTORE, WM_COMMAND,
+    WM_DESTROY, WM_DISPLAYCHANGE, WM_INPUT, WM_LBUTTONDBLCLK, WM_LBUTTONUP, WM_RBUTTONUP,
+    WM_TIMER,
 };
 
 use crate::config::model::CrosshairShape;
@@ -92,16 +94,17 @@ impl DaemonRuntime {
 
     fn render_and_apply(&mut self) {
         let visible = self.state.is_visible();
-        if visible != self.was_visible {
-            self.was_visible = visible;
-            unsafe {
-                set_window_visible(self.hwnd, visible);
-            }
-        }
         if !visible {
+            if self.was_visible {
+                self.was_visible = false;
+                unsafe {
+                    set_window_visible(self.hwnd, false);
+                }
+            }
             self.sync_bloom_timer();
             return;
         }
+
         let profile = self.state.active_profile().clone();
         let rstate = self.state.render_state();
         let monitor = self.current_monitor();
@@ -110,7 +113,12 @@ impl DaemonRuntime {
         let asset = self.current_asset();
         let frame = render_crosshair_bgra(&profile, rstate, asset);
         unsafe {
+            // Paint layered buffer before revealing window so there is never an uninitialized flash
             update_layered_frame(self.hwnd, &frame, &monitor, offset_x, offset_y);
+            if !self.was_visible {
+                self.was_visible = true;
+                set_window_visible(self.hwnd, true);
+            }
         }
         self.sync_bloom_timer();
     }
@@ -145,18 +153,23 @@ impl DaemonRuntime {
     }
 
     fn open_editor(&mut self) {
-        if let Some(ref mut child) = self.editor_child {
-            if let Ok(None) = child.try_wait() {
-                return;
+        if let Some(ref mut child) = self.editor_child
+            && let Ok(None) = child.try_wait()
+        {
+            if let Ok(ed_hwnd) = unsafe { FindWindowW(None, w!("DashX")) } {
+                unsafe {
+                    let _ = ShowWindow(ed_hwnd, SW_RESTORE);
+                    let _ = SetForegroundWindow(ed_hwnd);
+                }
             }
+            return;
         }
-        if let Ok(exe) = std::env::current_exe() {
-            if let Ok(child) = Command::new(exe)
+        if let Ok(exe) = std::env::current_exe()
+            && let Ok(child) = Command::new(exe)
                 .args(["--editor", "--pipe", &self.pipe.pipe_name])
                 .spawn()
-            {
-                self.editor_child = Some(child);
-            }
+        {
+            self.editor_child = Some(child);
         }
     }
 
@@ -221,22 +234,22 @@ unsafe extern "system" fn daemon_wnd_proc(
                             if rt.state.editor_focused {
                                 continue;
                             }
-                            if let Some(ref bind) = rt.state.config.activation_hotkey {
-                                if binding_matches(bind, vk) {
-                                    let active = rt.state.toggle_activation();
-                                    rt.trigger_toast(if active {
-                                        "DashX: Mira Activa"
-                                    } else {
-                                        "DashX: Standby"
-                                    });
-                                    dirty = true;
-                                }
+                            if let Some(ref bind) = rt.state.config.activation_hotkey
+                                && binding_matches(bind, vk)
+                            {
+                                let active = rt.state.toggle_activation();
+                                rt.trigger_toast(if active {
+                                    "DashX: Mira Activa"
+                                } else {
+                                    "DashX: Standby"
+                                });
+                                dirty = true;
                             }
-                            if let Some(ref bind) = rt.state.config.cycle_profile_hotkey {
-                                if binding_matches(bind, vk) {
-                                    rt.cycle_profile();
-                                    dirty = false;
-                                }
+                            if let Some(ref bind) = rt.state.config.cycle_profile_hotkey
+                                && binding_matches(bind, vk)
+                            {
+                                rt.cycle_profile();
+                                dirty = false;
                             }
                         }
                     }
@@ -256,11 +269,13 @@ unsafe extern "system" fn daemon_wnd_proc(
                 while let Some(ipc_msg) = rt.pipe.try_recv() {
                     match ipc_msg {
                         IpcMessage::PreviewProfile(p) => {
+                            rt.cached_asset.path.clear();
                             rt.state.preview_override = Some(p);
                             rt.state.force_visible_for_editor = true;
                             rt.render_and_apply();
                         }
                         IpcMessage::CommitConfig(cfg) => {
+                            rt.cached_asset.path.clear();
                             rt.state.config = cfg;
                             rt.state.preview_override = None;
                             let _ = save_config_atomic(&config_file_path(), &rt.state.config);
@@ -295,9 +310,10 @@ unsafe extern "system" fn daemon_wnd_proc(
                 };
                 let fg_hwnd = HWND(wparam.0 as *mut std::ffi::c_void);
                 let exe = foreground_exe_name(Some(fg_hwnd));
+                let was_visible = rt.state.is_visible();
                 let changed = rt.state.on_foreground_exe(exe.as_deref());
                 if changed {
-                    if rt.state.is_visible() {
+                    if !was_visible && rt.state.is_visible() {
                         let name = rt.state.active_profile().name.clone();
                         rt.trigger_toast(&format!("DashX: {name}"));
                     }
@@ -308,7 +324,6 @@ unsafe extern "system" fn daemon_wnd_proc(
                     }
                 }
                 if rt.state.is_visible() {
-                    // Re-anchor 250ms later for Borderless games (e.g. CoD Alt+Tab)
                     unsafe {
                         let _ = SetTimer(rt.hwnd, TIMER_ZORDER, 250, None);
                     }
@@ -327,16 +342,17 @@ unsafe extern "system" fn daemon_wnd_proc(
         WM_APP_TRAY => {
             let ev = lparam.0 as u32;
             if ev == WM_RBUTTONUP {
-                RUNTIME.with(|cell| {
-                    if let Some(rt) = cell.borrow().as_ref() {
-                        unsafe {
-                            rt.tray.show_context_menu(
-                                rt.state.is_visible(),
-                                rt.state.config.start_with_windows,
-                            );
-                        }
-                    }
+                // Copy state & tray hwnd out before TrackPopupMenu's modal loop to avoid RefCell re-entrancy panic
+                let snapshot = RUNTIME.with(|cell| {
+                    cell.borrow()
+                        .as_ref()
+                        .map(|rt| (rt.tray.hwnd(), rt.state.is_visible(), rt.state.config.start_with_windows))
                 });
+                if let Some((tray_hwnd, is_vis, autostart)) = snapshot {
+                    unsafe {
+                        TrayIcon::show_context_menu_for(tray_hwnd, is_vis, autostart);
+                    }
+                }
             } else if ev == WM_LBUTTONUP || ev == WM_LBUTTONDBLCLK {
                 RUNTIME.with(|cell| {
                     if let Some(rt) = cell.borrow_mut().as_mut() {
@@ -373,16 +389,23 @@ unsafe extern "system" fn daemon_wnd_proc(
                     RUNTIME.with(|cell| {
                         if let Some(rt) = cell.borrow_mut().as_mut() {
                             let next = !rt.state.config.start_with_windows;
-                            if let Ok(exe) = std::env::current_exe() {
-                                if set_autostart_enabled(next, &exe).is_ok() {
-                                    rt.state.config.start_with_windows = next;
-                                    let _ = save_config_atomic(&config_file_path(), &rt.state.config);
-                                }
+                            if let Ok(exe) = std::env::current_exe()
+                                && set_autostart_enabled(next, &exe).is_ok()
+                            {
+                                rt.state.config.start_with_windows = next;
+                                let _ = save_config_atomic(&config_file_path(), &rt.state.config);
                             }
                         }
                     });
                 }
                 CMD_EXIT => {
+                    RUNTIME.with(|cell| {
+                        if let Some(rt) = cell.borrow_mut().as_mut()
+                            && let Some(ref mut child) = rt.editor_child
+                        {
+                            let _ = child.kill();
+                        }
+                    });
                     unsafe { PostQuitMessage(0) };
                 }
                 _ => {}
@@ -405,22 +428,18 @@ unsafe extern "system" fn daemon_wnd_proc(
                             rt.render_and_apply();
                         }
                     }
-                    TIMER_ZORDER => {
-                        unsafe {
-                            let _ = KillTimer(rt.hwnd, TIMER_ZORDER);
-                            if rt.state.is_visible() {
-                                reassert_topmost(rt.hwnd);
-                            }
+                    TIMER_ZORDER => unsafe {
+                        let _ = KillTimer(rt.hwnd, TIMER_ZORDER);
+                        if rt.state.is_visible() {
+                            reassert_topmost(rt.hwnd);
                         }
-                    }
-                    TIMER_TOAST => {
-                        unsafe {
-                            let _ = KillTimer(rt.hwnd, TIMER_TOAST);
-                            if let Some(th) = rt.toast_hwnd {
-                                hide_toast(th);
-                            }
+                    },
+                    TIMER_TOAST => unsafe {
+                        let _ = KillTimer(rt.hwnd, TIMER_TOAST);
+                        if let Some(th) = rt.toast_hwnd {
+                            hide_toast(th);
                         }
-                    }
+                    },
                     _ => {}
                 }
             });
@@ -443,7 +462,7 @@ unsafe extern "system" fn daemon_wnd_proc(
     }
 }
 
-pub fn run_daemon() -> Result<(), String> {
+pub fn run_daemon(open_editor_on_start: bool) -> Result<(), String> {
     let config = load_config_from(&config_file_path());
     let state = DaemonState::new(config);
     let monitors = enumerate_monitors();
@@ -482,13 +501,17 @@ pub fn run_daemon() -> Result<(), String> {
     }
     rt.render_and_apply();
 
+    if open_editor_on_start {
+        rt.open_editor();
+    }
+
     RUNTIME.with(|cell| {
         *cell.borrow_mut() = Some(rt);
     });
 
     let mut msg = MSG::default();
     unsafe {
-        while GetMessageW(&mut msg, None, 0, 0).as_bool() {
+        while GetMessageW(&mut msg, None, 0, 0).0 > 0 {
             let _ = TranslateMessage(&msg);
             DispatchMessageW(&msg);
         }

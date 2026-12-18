@@ -26,11 +26,10 @@ fn main() {
                     .args(["assets/app.rc", "-O", "coff", "-o"])
                     .arg(&res_path)
                     .status()
+                    && status.success()
                 {
-                    if status.success() {
-                        println!("cargo:rustc-link-arg-bins={}", res_path.display());
-                        break;
-                    }
+                    println!("cargo:rustc-link-arg-bins={}", res_path.display());
+                    break;
                 }
             }
         }

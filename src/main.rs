@@ -27,38 +27,23 @@ fn main() {
             open_editor_on_start,
         } => {
             let mutex = unsafe { CreateMutexW(None, false, w!("Local\\DashXSingleInstanceMutex")) };
-            if let Ok(h) = mutex {
-                if unsafe { GetLastError() } == ERROR_ALREADY_EXISTS {
-                    if let Ok(existing) = unsafe { FindWindowW(OVERLAY_CLASS_NAME, None) } {
-                        unsafe {
-                            let _ = PostMessageW(existing, WM_APP_OPEN_EDITOR, WPARAM(0), LPARAM(0));
-                        }
-                    }
+            if let Ok(h) = mutex
+                && unsafe { GetLastError() } == ERROR_ALREADY_EXISTS
+            {
+                if let Ok(existing) = unsafe { FindWindowW(OVERLAY_CLASS_NAME, None) } {
                     unsafe {
-                        let _ = CloseHandle(h);
+                        let _ = PostMessageW(existing, WM_APP_OPEN_EDITOR, WPARAM(0), LPARAM(0));
                     }
-                    return;
                 }
+                unsafe {
+                    let _ = CloseHandle(h);
+                }
+                return;
             }
 
-            if let Err(e) = run_daemon_with_optional_editor(open_editor_on_start) {
+            if let Err(e) = run_daemon(open_editor_on_start) {
                 eprintln!("{e}");
             }
         }
     }
-}
-
-fn run_daemon_with_optional_editor(open_editor_on_start: bool) -> Result<(), String> {
-    if open_editor_on_start {
-        // Post WM_APP_OPEN_EDITOR shortly after window creation so first manual launch shows editor
-        std::thread::spawn(|| {
-            std::thread::sleep(std::time::Duration::from_millis(120));
-            if let Ok(hwnd) = unsafe { FindWindowW(OVERLAY_CLASS_NAME, None) } {
-                unsafe {
-                    let _ = PostMessageW(hwnd, WM_APP_OPEN_EDITOR, WPARAM(0), LPARAM(0));
-                }
-            }
-        });
-    }
-    run_daemon()
 }

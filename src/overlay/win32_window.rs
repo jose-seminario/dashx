@@ -1,3 +1,4 @@
+use std::cell::RefCell;
 use std::ffi::c_void;
 use std::mem::size_of;
 
@@ -14,9 +15,9 @@ use windows::Win32::Graphics::Gdi::{
 };
 use windows::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows::Win32::UI::WindowsAndMessaging::{
-    CreateWindowExW, DefWindowProcW, RegisterClassExW, SetWindowPos, ShowWindow,
-    UpdateLayeredWindow, HWND_TOPMOST, MONITORINFOF_PRIMARY, SWP_NOACTIVATE, SWP_NOMOVE,
-    SWP_NOSIZE, SW_HIDE, SW_SHOWNA, ULW_ALPHA, WM_ERASEBKGND, WM_PAINT, WNDCLASSEXW,
+    CreateWindowExW, DefWindowProcW, RegisterClassExW, SetLayeredWindowAttributes, SetWindowPos,
+    ShowWindow, UpdateLayeredWindow, HWND_TOPMOST, LWA_ALPHA, MONITORINFOF_PRIMARY, SWP_NOACTIVATE,
+    SWP_NOMOVE, SWP_NOSIZE, SW_HIDE, SW_SHOWNA, ULW_ALPHA, WM_ERASEBKGND, WM_PAINT, WNDCLASSEXW,
     WS_EX_LAYERED, WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW, WS_EX_TOPMOST, WS_EX_TRANSPARENT,
     WS_POPUP,
 };
@@ -99,10 +100,10 @@ pub fn enumerate_monitors() -> Vec<MonitorInfo> {
 }
 
 pub fn resolve_monitor<'a>(monitors: &'a [MonitorInfo], id: Option<&str>) -> &'a MonitorInfo {
-    if let Some(target) = id {
-        if let Some(m) = monitors.iter().find(|m| m.id == target) {
-            return m;
-        }
+    if let Some(target) = id
+        && let Some(m) = monitors.iter().find(|m| m.id == target)
+    {
+        return m;
     }
     monitors
         .iter()
@@ -113,11 +114,13 @@ pub fn resolve_monitor<'a>(monitors: &'a [MonitorInfo], id: Option<&str>) -> &'a
 pub const OVERLAY_CLASS_NAME: PCWSTR = w!("DashXOverlayWindow");
 const TOAST_CLASS_NAME: PCWSTR = w!("DashXOsdToastWindow");
 
+/// # Safety
+/// `wnd_proc` must be a valid Win32 window procedure on the current thread.
 pub unsafe fn create_overlay_window(
     wnd_proc: unsafe extern "system" fn(HWND, u32, WPARAM, LPARAM) -> LRESULT,
 ) -> Result<HWND, String> {
-    let hinstance = unsafe { GetModuleHandleW(None) }
-        .map_err(|e| format!("GetModuleHandleW: {e}"))?;
+    let hinstance =
+        unsafe { GetModuleHandleW(None) }.map_err(|e| format!("GetModuleHandleW: {e}"))?;
     let wc = WNDCLASSEXW {
         cbSize: size_of::<WNDCLASSEXW>() as u32,
         lpfnWndProc: Some(wnd_proc),
@@ -148,6 +151,8 @@ pub unsafe fn create_overlay_window(
     .map_err(|e| format!("CreateWindowExW overlay: {e}"))
 }
 
+/// # Safety
+/// `hwnd` must be a valid `WS_EX_LAYERED` window handle.
 pub unsafe fn update_layered_frame(
     hwnd: HWND,
     frame: &RenderedFrame,
@@ -177,9 +182,7 @@ pub unsafe fn update_layered_frame(
     };
 
     let mut bits_ptr: *mut c_void = std::ptr::null_mut();
-    let hbmp = unsafe {
-        CreateDIBSection(mem_dc, &bmi, DIB_RGB_COLORS, &mut bits_ptr, None, 0)
-    };
+    let hbmp = unsafe { CreateDIBSection(mem_dc, &bmi, DIB_RGB_COLORS, &mut bits_ptr, None, 0) };
 
     if let Ok(bmp) = hbmp {
         if !bits_ptr.is_null() {
@@ -231,6 +234,8 @@ pub unsafe fn update_layered_frame(
     }
 }
 
+/// # Safety
+/// `hwnd` must be a valid window handle.
 pub unsafe fn set_window_visible(hwnd: HWND, visible: bool) {
     unsafe {
         let _ = ShowWindow(hwnd, if visible { SW_SHOWNA } else { SW_HIDE });
@@ -240,6 +245,8 @@ pub unsafe fn set_window_visible(hwnd: HWND, visible: bool) {
     }
 }
 
+/// # Safety
+/// `hwnd` must be a valid window handle.
 pub unsafe fn reassert_topmost(hwnd: HWND) {
     unsafe {
         let _ = SetWindowPos(
@@ -254,7 +261,9 @@ pub unsafe fn reassert_topmost(hwnd: HWND) {
     }
 }
 
-static mut TOAST_TEXT: String = String::new();
+thread_local! {
+    static TOAST_TEXT: RefCell<String> = const { RefCell::new(String::new()) };
+}
 
 unsafe extern "system" fn toast_wnd_proc(
     hwnd: HWND,
@@ -290,8 +299,9 @@ unsafe extern "system" fn toast_wnd_proc(
                     w!("Segoe UI"),
                 );
                 let old_font = SelectObject(hdc, font);
-                let text_ptr = std::ptr::addr_of!(TOAST_TEXT);
-                let mut wide: Vec<u16> = (*text_ptr).encode_utf16().collect();
+                let mut wide: Vec<u16> = TOAST_TEXT.with(|cell| {
+                    cell.borrow().encode_utf16().collect()
+                });
                 let mut rc = ps.rcPaint;
                 DrawTextW(
                     hdc,
@@ -309,6 +319,8 @@ unsafe extern "system" fn toast_wnd_proc(
     }
 }
 
+/// # Safety
+/// Must be called on the daemon UI thread.
 pub unsafe fn create_toast_window() -> Option<HWND> {
     let hinstance = unsafe { GetModuleHandleW(None) }.ok()?;
     let wc = WNDCLASSEXW {
@@ -319,8 +331,9 @@ pub unsafe fn create_toast_window() -> Option<HWND> {
         ..Default::default()
     };
     unsafe { RegisterClassExW(&wc) };
-    let ex = WS_EX_TRANSPARENT | WS_EX_TOPMOST | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE;
-    unsafe {
+    // WS_EX_LAYERED + WS_EX_TRANSPARENT is required for cross-process click-through on Windows
+    let ex = WS_EX_LAYERED | WS_EX_TRANSPARENT | WS_EX_TOPMOST | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE;
+    let hwnd = unsafe {
         CreateWindowExW(
             ex,
             TOAST_CLASS_NAME,
@@ -328,7 +341,7 @@ pub unsafe fn create_toast_window() -> Option<HWND> {
             WS_POPUP,
             0,
             0,
-            240,
+            260,
             34,
             None,
             None,
@@ -336,30 +349,32 @@ pub unsafe fn create_toast_window() -> Option<HWND> {
             None,
         )
     }
-    .ok()
+    .ok()?;
+    unsafe {
+        let _ = SetLayeredWindowAttributes(hwnd, COLORREF(0), 235, LWA_ALPHA);
+    }
+    Some(hwnd)
 }
 
+/// # Safety
+/// `hwnd` must be a valid toast window created by `create_toast_window`.
 pub unsafe fn show_toast(hwnd: HWND, monitor: &MonitorInfo, message: &str) {
+    TOAST_TEXT.with(|cell| {
+        *cell.borrow_mut() = message.to_string();
+    });
+    let w = ((message.chars().count() as i32 * 8) + 44).clamp(220, 440);
+    let h = 34;
+    let x = monitor.left + (monitor.width - w) / 2;
+    let y = monitor.top + 28;
     unsafe {
-        TOAST_TEXT = message.to_string();
-        let w = 260;
-        let h = 34;
-        let x = monitor.left + (monitor.width - w) / 2;
-        let y = monitor.top + 28;
-        let _ = SetWindowPos(
-            hwnd,
-            HWND_TOPMOST,
-            x,
-            y,
-            w,
-            h,
-            SWP_NOACTIVATE,
-        );
+        let _ = SetWindowPos(hwnd, HWND_TOPMOST, x, y, w, h, SWP_NOACTIVATE);
         let _ = ShowWindow(hwnd, SW_SHOWNA);
         let _ = InvalidateRect(hwnd, None, true);
     }
 }
 
+/// # Safety
+/// `hwnd` must be a valid toast window created by `create_toast_window`.
 pub unsafe fn hide_toast(hwnd: HWND) {
     unsafe {
         let _ = ShowWindow(hwnd, SW_HIDE);

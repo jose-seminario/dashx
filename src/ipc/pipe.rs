@@ -130,8 +130,8 @@ impl PipeServer {
                         break;
                     }
                 }
-                // Ensure editor-focus suppression clears if the client disconnects abruptly
-                let _ = tx.send(IpcMessage::EditorFocused(false));
+                // Ensure forced preview & focus suppression always clear if client exits abruptly
+                let _ = tx.send(IpcMessage::CloseEditor);
                 unsafe {
                     let _ = PostMessageW(
                         HWND(wake_hwnd_raw as *mut std::ffi::c_void),

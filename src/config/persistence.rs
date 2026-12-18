@@ -4,6 +4,9 @@ use std::path::{Path, PathBuf};
 
 use windows::core::{w, PCWSTR};
 use windows::Win32::Foundation::ERROR_SUCCESS;
+use windows::Win32::Storage::FileSystem::{
+    MoveFileExW, MOVEFILE_REPLACE_EXISTING, MOVEFILE_WRITE_THROUGH,
+};
 use windows::Win32::System::Registry::{
     RegCloseKey, RegCreateKeyExW, RegDeleteValueW, RegOpenKeyExW, RegQueryValueExW,
     RegSetValueExW, HKEY, HKEY_CURRENT_USER, KEY_QUERY_VALUE, KEY_SET_VALUE,
@@ -53,16 +56,32 @@ pub fn save_config_atomic(path: &Path, cfg: &AppConfig) -> io::Result<()> {
     let json = serde_json::to_string_pretty(cfg)
         .map_err(|e| io::Error::new(io::ErrorKind::InvalidData, e))?;
 
-    let tmp_path = path.with_extension("json.tmp");
+    let tmp_path = path.with_extension(format!("{}.tmp", std::process::id()));
     {
         let mut file = fs::File::create(&tmp_path)?;
         file.write_all(json.as_bytes())?;
         file.sync_all()?;
     }
-    if path.exists() {
-        let _ = fs::remove_file(path);
+    let src_w: Vec<u16> = tmp_path
+        .as_os_str()
+        .to_string_lossy()
+        .encode_utf16()
+        .chain(std::iter::once(0))
+        .collect();
+    let dst_w: Vec<u16> = path
+        .as_os_str()
+        .to_string_lossy()
+        .encode_utf16()
+        .chain(std::iter::once(0))
+        .collect();
+    unsafe {
+        MoveFileExW(
+            PCWSTR(src_w.as_ptr()),
+            PCWSTR(dst_w.as_ptr()),
+            MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH,
+        )
+        .map_err(|e| io::Error::other(e.to_string()))?;
     }
-    fs::rename(&tmp_path, path)?;
     Ok(())
 }
 
@@ -165,9 +184,11 @@ mod tests {
     fn save_config_atomic_roundtrips_cleanly() {
         let dir = temp_path("atomic_dir");
         let file = dir.join("config.json");
-        let mut cfg = AppConfig::default();
-        cfg.start_with_windows = true;
-        cfg.active_profile_id = "dot-only".to_string();
+        let cfg = AppConfig {
+            start_with_windows: true,
+            active_profile_id: "dot-only".to_string(),
+            ..Default::default()
+        };
 
         save_config_atomic(&file, &cfg).unwrap();
         let loaded = load_config_from(&file);

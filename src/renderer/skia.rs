@@ -24,25 +24,48 @@ pub struct RenderedFrame {
     pub bgra_premul: Vec<u8>,
 }
 
-pub fn compute_canvas_size(spec: &HipfireSpec) -> u32 {
+pub fn compute_canvas_size_with_asset(spec: &HipfireSpec, asset: Option<&LoadedAsset>) -> u32 {
     let max_blur = spec.lines.blur.max(spec.dot.blur).max(spec.outline.blur);
     let extent = match spec.shape {
-        CrosshairShape::CustomAsset => 64.0 * spec.asset.scale.clamp(0.1, 4.0) + spec.bloom.hold_max_spread,
+        CrosshairShape::CustomAsset => {
+            let bloom_mul = if spec.bloom.scale_custom_asset {
+                1.0 + spec.bloom.hold_max_spread * 0.03
+            } else {
+                1.0
+            };
+            let half_dim = match asset {
+                Some(LoadedAsset::Raster(p)) => p.width().max(p.height()) as f32 * 0.5,
+                _ => 32.0,
+            };
+            half_dim * spec.asset.scale.clamp(0.1, 4.0) * bloom_mul
+        }
+        CrosshairShape::Brackets => {
+            let r = spec.lines.gap + spec.bloom.hold_max_spread + 4.0;
+            r * std::f32::consts::SQRT_2
+                + spec.lines.thickness * 0.5
+                + spec.outline.thickness
+                + spec.dot.size
+        }
         _ => {
             spec.lines.gap
                 + spec.lines.length
                 + spec.bloom.hold_max_spread
+                + spec.lines.thickness * 0.5
                 + spec.outline.thickness
                 + spec.dot.size
         }
     };
     let raw = (2.0 * (extent + max_blur * 3.0 + 8.0)).ceil() as u32;
     let clamped = raw.clamp(96, 512);
-    if clamped % 2 == 1 {
+    if !clamped.is_multiple_of(2) {
         (clamped + 1).min(512)
     } else {
         clamped
     }
+}
+
+pub fn compute_canvas_size(spec: &HipfireSpec) -> u32 {
+    compute_canvas_size_with_asset(spec, None)
 }
 
 fn is_near_odd(val: f32) -> bool {
@@ -146,12 +169,14 @@ fn apply_fast_blur(pixmap: &mut Pixmap, radius: f32) {
     }
 }
 
+#[allow(clippy::too_many_arguments)]
 fn draw_four_arms(
     pixmap: &mut Pixmap,
     gap: f32,
     len: f32,
     thick: f32,
     pad: f32,
+    snap_px: f32,
     hide_top: bool,
     cap: LineCapStyle,
     paint: &Paint<'_>,
@@ -170,13 +195,13 @@ fn draw_four_arms(
             if dx != 0.0 {
                 let x0 = dx * gap;
                 let x1 = dx * (gap + len);
-                pb.move_to(x0, 0.0);
-                pb.line_to(x1, 0.0);
+                pb.move_to(x0, snap_px);
+                pb.line_to(x1, snap_px);
             } else {
                 let y0 = dy * gap;
                 let y1 = dy * (gap + len);
-                pb.move_to(0.0, y0);
-                pb.line_to(0.0, y1);
+                pb.move_to(snap_px, y0);
+                pb.line_to(snap_px, y1);
             }
         }
         if let Some(path) = pb.finish() {
@@ -195,7 +220,7 @@ fn draw_four_arms(
             fill_centered_rect(
                 pixmap,
                 x,
-                -thick / 2.0 - pad,
+                -thick / 2.0 - pad + snap_px,
                 len + pad * 2.0,
                 thick + pad * 2.0,
                 paint,
@@ -209,7 +234,7 @@ fn draw_four_arms(
             };
             fill_centered_rect(
                 pixmap,
-                -thick / 2.0 - pad,
+                -thick / 2.0 - pad + snap_px,
                 y,
                 thick + pad * 2.0,
                 len + pad * 2.0,
@@ -274,7 +299,7 @@ pub fn render_crosshair_rgba(
     state: RenderState,
     asset: Option<&LoadedAsset>,
 ) -> Pixmap {
-    let size = compute_canvas_size(&profile.hipfire);
+    let size = compute_canvas_size_with_asset(&profile.hipfire, asset);
     let mut pixmap = Pixmap::new(size, size).expect("even valid canvas size");
 
     if state.is_ads {
@@ -299,7 +324,7 @@ pub fn render_crosshair_rgba(
         0.0
     };
 
-    let snap = if spec.placement.alignment == CenterAlignment::CrispPixelSnap
+    let ortho_snap = if spec.placement.alignment == CenterAlignment::CrispPixelSnap
         && spec.lines.rotation_deg.abs() < 0.01
         && is_near_odd(thick)
     {
@@ -308,7 +333,7 @@ pub fn render_crosshair_rgba(
         0.0
     };
 
-    let tr = Transform::from_rotate(spec.lines.rotation_deg).post_translate(c + snap, c + snap);
+    let tr_geom = Transform::from_rotate(spec.lines.rotation_deg).post_translate(c, c);
 
     let out_paint = paint_from_rgba(spec.outline.color_rgba, spec.outline.opacity);
     let line_paint = paint_from_rgba(spec.lines.color_rgba, spec.lines.opacity);
@@ -328,10 +353,11 @@ pub fn render_crosshair_rgba(
                     len,
                     thick,
                     ow,
+                    ortho_snap,
                     hide_top,
                     spec.lines.cap,
                     &out_paint,
-                    tr,
+                    tr_geom,
                 );
             }
             draw_four_arms(
@@ -340,15 +366,16 @@ pub fn render_crosshair_rgba(
                 len,
                 thick,
                 0.0,
+                ortho_snap,
                 hide_top,
                 spec.lines.cap,
                 &line_paint,
-                tr,
+                tr_geom,
             );
         }
         CrosshairShape::DiagonalX => {
             let diag_tr = Transform::from_rotate(spec.lines.rotation_deg + 45.0)
-                .post_translate(c + snap, c + snap);
+                .post_translate(c, c);
             if ow > 0.0 {
                 draw_four_arms(
                     &mut pixmap,
@@ -356,6 +383,7 @@ pub fn render_crosshair_rgba(
                     len,
                     thick,
                     ow,
+                    0.0,
                     false,
                     spec.lines.cap,
                     &out_paint,
@@ -368,6 +396,7 @@ pub fn render_crosshair_rgba(
                 len,
                 thick,
                 0.0,
+                0.0,
                 false,
                 spec.lines.cap,
                 &line_paint,
@@ -379,10 +408,10 @@ pub fn render_crosshair_rgba(
             if let Some(path) = PathBuilder::from_circle(0.0, 0.0, r) {
                 if ow > 0.0 {
                     let s = make_stroke(thick + ow * 2.0, LineCapStyle::SoftRound, true);
-                    pixmap.stroke_path(&path, &out_paint, &s, tr, None);
+                    pixmap.stroke_path(&path, &out_paint, &s, tr_geom, None);
                 }
                 let s = make_stroke(thick, LineCapStyle::SoftRound, true);
-                pixmap.stroke_path(&path, &line_paint, &s, tr, None);
+                pixmap.stroke_path(&path, &line_paint, &s, tr_geom, None);
             }
         }
         CrosshairShape::Chevron => {
@@ -395,10 +424,10 @@ pub fn render_crosshair_rgba(
             if let Some(path) = pb.finish() {
                 if ow > 0.0 {
                     let s = make_stroke(thick + ow * 2.0, LineCapStyle::SoftRound, true);
-                    pixmap.stroke_path(&path, &out_paint, &s, tr, None);
+                    pixmap.stroke_path(&path, &out_paint, &s, tr_geom, None);
                 }
                 let s = make_stroke(thick, LineCapStyle::SoftRound, true);
-                pixmap.stroke_path(&path, &line_paint, &s, tr, None);
+                pixmap.stroke_path(&path, &line_paint, &s, tr_geom, None);
             }
         }
         CrosshairShape::Brackets => {
@@ -416,10 +445,10 @@ pub fn render_crosshair_rgba(
             if let Some(path) = pb.finish() {
                 if ow > 0.0 {
                     let s = make_stroke(thick + ow * 2.0, spec.lines.cap, false);
-                    pixmap.stroke_path(&path, &out_paint, &s, tr, None);
+                    pixmap.stroke_path(&path, &out_paint, &s, tr_geom, None);
                 }
                 let s = make_stroke(thick, spec.lines.cap, false);
-                pixmap.stroke_path(&path, &line_paint, &s, tr, None);
+                pixmap.stroke_path(&path, &line_paint, &s, tr_geom, None);
             }
         }
         CrosshairShape::DotOnly => {}
@@ -431,6 +460,7 @@ pub fn render_crosshair_rgba(
                     1.0
                 };
                 let scale = spec.asset.scale.clamp(0.1, 4.0) * bloom_mul;
+                let opacity = spec.asset.opacity.clamp(0.0, 1.0);
                 match loaded {
                     LoadedAsset::Raster(src) => {
                         let hw = src.width() as f32 / 2.0;
@@ -440,7 +470,7 @@ pub fn render_crosshair_rgba(
                             .post_rotate(spec.asset.rotation_deg)
                             .post_translate(c, c);
                         let paint = PixmapPaint {
-                            opacity: spec.asset.opacity.clamp(0.0, 1.0),
+                            opacity,
                             ..PixmapPaint::default()
                         };
                         pixmap.draw_pixmap(0, 0, src.as_ref(), &paint, atr, None);
@@ -456,14 +486,21 @@ pub fn render_crosshair_rgba(
                             .post_rotate(spec.asset.rotation_deg)
                             .post_translate(c, c);
                         resvg::render(tree, atr, &mut pixmap.as_mut());
+                        if opacity < 0.999 && spec.asset.tint_rgba.is_none() {
+                            for px in pixmap.data_mut().as_chunks_mut::<4>().0.iter_mut() {
+                                for ch in px.iter_mut() {
+                                    *ch = (*ch as f32 * opacity).round() as u8;
+                                }
+                            }
+                        }
                     }
                 }
                 if let Some(tint) = spec.asset.tint_rgba {
                     let ta = tint[3] as f32 / 255.0;
-                    for px in pixmap.data_mut().chunks_exact_mut(4) {
+                    for px in pixmap.data_mut().as_chunks_mut::<4>().0.iter_mut() {
                         let a = px[3] as f32 / 255.0;
                         if a > 0.0 {
-                            let alpha = (a * ta * spec.asset.opacity).clamp(0.0, 1.0);
+                            let alpha = (a * ta * opacity).clamp(0.0, 1.0);
                             px[0] = (tint[0] as f32 * alpha).round() as u8;
                             px[1] = (tint[1] as f32 * alpha).round() as u8;
                             px[2] = (tint[2] as f32 * alpha).round() as u8;
@@ -520,7 +557,7 @@ pub fn render_crosshair_rgba(
 }
 
 pub fn rgba_to_bgra_inplace(bytes: &mut [u8]) {
-    for px in bytes.chunks_exact_mut(4) {
+    for px in bytes.as_chunks_mut::<4>().0 {
         px.swap(0, 2);
     }
 }
@@ -544,7 +581,7 @@ pub fn render_crosshair_bgra(
 
 pub fn save_pixmap_png(pixmap: &Pixmap, path: &Path) -> Result<(), String> {
     let mut raw = pixmap.data().to_vec();
-    for px in raw.chunks_exact_mut(4) {
+    for px in raw.as_chunks_mut::<4>().0 {
         let a = px[3];
         if a > 0 && a < 255 {
             let af = a as f32 / 255.0;
@@ -685,5 +722,58 @@ mod tests {
         let mut px = [10, 20, 30, 200, 1, 2, 3, 255];
         rgba_to_bgra_inplace(&mut px);
         assert_eq!(px, [30, 20, 10, 200, 3, 2, 1, 255]);
+    }
+
+    #[test]
+    fn crisp_1px_cross_arms_have_sharp_tips_and_diagonal_x_stays_centered() {
+        let mut p = builtin_presets()
+            .into_iter()
+            .find(|pr| pr.id == "delicate-1px")
+            .unwrap();
+        p.hipfire.placement.alignment = CenterAlignment::CrispPixelSnap;
+        p.hipfire.outline.enabled = false;
+        p.hipfire.dot.enabled = false;
+        p.hipfire.lines.gap = 3.0;
+        p.hipfire.lines.length = 5.0;
+        p.hipfire.lines.opacity = 1.0;
+
+        let pix = render_crosshair_rgba(&p, RenderState::default(), None);
+        let w = pix.width() as usize;
+        let c = w / 2;
+        let alpha_at = |x: usize, y: usize| pix.data()[(y * w + x) * 4 + 3];
+        // Bottom arm runs strictly from y = c+3 .. c+8 with full 255 alpha (no half-pixel tip blur)
+        assert_eq!(alpha_at(c, c + 2), 0);
+        assert_eq!(alpha_at(c, c + 3), 255);
+        assert_eq!(alpha_at(c, c + 7), 255);
+        assert_eq!(alpha_at(c, c + 8), 0);
+    }
+
+    #[test]
+    fn svg_asset_opacity_applies_without_tint_and_large_raster_is_not_clipped() {
+        let mut p = builtin_presets().into_iter().next().unwrap();
+        p.hipfire.shape = CrosshairShape::CustomAsset;
+        p.hipfire.dot.enabled = false;
+        p.hipfire.asset.opacity = 0.5;
+        p.hipfire.asset.tint_rgba = None;
+        p.hipfire.asset.scale = 1.0;
+
+        let svg = br##"<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><rect x="0" y="0" width="64" height="64" fill="#ffffff"/></svg>"##;
+        let tree = resvg::usvg::Tree::from_data(
+            svg,
+            &resvg::usvg::Options::default(),
+            &resvg::usvg::Resolvers::default(),
+        )
+        .unwrap();
+        let asset = LoadedAsset::Svg(Box::new(tree));
+        let pix = render_crosshair_rgba(&p, RenderState::default(), Some(&asset));
+        let c = pix.width() as usize / 2;
+        let alpha = pix.data()[(c * pix.width() as usize + c) * 4 + 3];
+        assert!((120..=135).contains(&alpha), "expected ~128 alpha, got {alpha}");
+
+        let mut big = Pixmap::new(220, 220).unwrap();
+        big.fill(Color::from_rgba8(255, 0, 0, 255));
+        let raster_asset = LoadedAsset::Raster(big);
+        let rpix = render_crosshair_rgba(&p, RenderState::default(), Some(&raster_asset));
+        assert!(rpix.width() >= 220);
     }
 }

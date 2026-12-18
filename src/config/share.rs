@@ -91,6 +91,7 @@ pub fn decode_dx1(code: &str) -> Result<PortableCrosshair, ShareError> {
     let mut portable: PortableCrosshair =
         serde_json::from_slice(&out).map_err(|_| ShareError::InvalidPayload)?;
     portable.hipfire.placement.monitor_id = None;
+    portable.hipfire.asset.path.clear();
     if portable.hipfire.shape == CrosshairShape::CustomAsset {
         return Err(ShareError::CustomAssetUnsupported);
     }

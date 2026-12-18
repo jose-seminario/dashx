@@ -44,6 +44,8 @@ pub struct GameWatchHook {
 }
 
 impl GameWatchHook {
+    /// # Safety
+    /// `target_hwnd` must be a valid window handle that outlives the returned hook.
     pub unsafe fn install(target_hwnd: HWND) -> Option<Self> {
         TARGET_HWND.store(target_hwnd.0 as isize, Ordering::Relaxed);
         let hook = unsafe {

@@ -45,6 +45,7 @@ pub struct DashXEditorApp {
     last_focused: bool,
     preview_on_screen: bool,
     dirty_preview: bool,
+    saved_and_closing: bool,
 }
 
 impl DashXEditorApp {
@@ -64,9 +65,10 @@ impl DashXEditorApp {
             dx1_input: String::new(),
             exe_input,
             status_msg: None,
-            last_focused: true,
+            last_focused: false,
             preview_on_screen: false,
             dirty_preview: true,
+            saved_and_closing: false,
         };
         app.reload_asset_if_needed();
         app
@@ -82,15 +84,21 @@ impl DashXEditorApp {
         }
         if self.cached_asset_path != path {
             self.cached_asset_path = path.clone();
-            self.cached_asset = LoadedAsset::from_path(&PathBuf::from(&path)).ok();
+            match LoadedAsset::from_path(&PathBuf::from(&path)) {
+                Ok(loaded) => self.cached_asset = Some(loaded),
+                Err(err) => {
+                    self.cached_asset = None;
+                    self.set_status(err, true);
+                }
+            }
         }
     }
 
     fn send_ipc(&mut self, msg: IpcMessage) {
-        if let Some(ref mut pipe) = self.pipe {
-            if pipe.send(&msg).is_err() {
-                self.pipe = None;
-            }
+        if let Some(ref mut pipe) = self.pipe
+            && pipe.send(&msg).is_err()
+        {
+            self.pipe = None;
         }
     }
 
@@ -104,12 +112,16 @@ impl DashXEditorApp {
     }
 
     fn commit_and_save(&mut self) {
-        let _ = save_config_atomic(&config_file_path(), &self.config);
-        if let Ok(exe) = std::env::current_exe() {
-            let _ = set_autostart_enabled(self.config.start_with_windows, &exe);
+        // When connected to daemon, let daemon write config.json atomically to avoid cross-process races
+        if self.pipe.is_some() {
+            let cfg = self.config.clone();
+            self.send_ipc(IpcMessage::CommitConfig(cfg));
+        } else {
+            let _ = save_config_atomic(&config_file_path(), &self.config);
+            if let Ok(exe) = std::env::current_exe() {
+                let _ = set_autostart_enabled(self.config.start_with_windows, &exe);
+            }
         }
-        let cfg = self.config.clone();
-        self.send_ipc(IpcMessage::CommitConfig(cfg));
     }
 
     fn set_status(&mut self, msg: impl Into<String>, is_err: bool) {
@@ -157,17 +169,16 @@ impl DashXEditorApp {
                     modifiers,
                     ..
                 } = ev
+                    && let Some((vk, name)) = egui_key_to_vk(*key)
                 {
-                    if let Some((vk, name)) = egui_key_to_vk(*key) {
-                        captured = Some(KeyBinding {
-                            vk_code: vk,
-                            ctrl: modifiers.ctrl,
-                            alt: modifiers.alt,
-                            shift: modifiers.shift,
-                            label: format_binding_label(*modifiers, name),
-                        });
-                        break;
-                    }
+                    captured = Some(KeyBinding {
+                        vk_code: vk,
+                        ctrl: modifiers.ctrl,
+                        alt: modifiers.alt,
+                        shift: modifiers.shift,
+                        label: format_binding_label(*modifiers, name),
+                    });
+                    break;
                 }
             }
         });
@@ -215,7 +226,10 @@ impl DashXEditorApp {
 
             if ui.button("+ Duplicar").clicked() {
                 let mut cloned = self.config.active_profile().clone();
-                let n = self.config.profiles.len() + 1;
+                let mut n = self.config.profiles.len() + 1;
+                while self.config.profiles.iter().any(|p| p.id == format!("custom-{n}")) {
+                    n += 1;
+                }
                 cloned.id = format!("custom-{n}");
                 cloned.name = format!("{} ({n})", cloned.name);
                 cloned.exe_filters.clear();
@@ -249,6 +263,7 @@ impl DashXEditorApp {
                     .button(RichText::new("Guardar y Minimizar").strong())
                     .clicked()
                 {
+                    self.saved_and_closing = true;
                     self.commit_and_save();
                     self.send_ipc(IpcMessage::CloseEditor);
                     ui.ctx().send_viewport_cmd(ViewportCommand::Close);
@@ -293,7 +308,12 @@ impl DashXEditorApp {
 
             ui.separator();
 
-            if ui.button("Copiar DX1").clicked() {
+            let is_custom = self.config.active_profile().hipfire.shape == CrosshairShape::CustomAsset;
+            if ui
+                .add_enabled(!is_custom, egui::Button::new("Copiar DX1"))
+                .on_disabled_hover_text("Las imágenes propias se exportan como archivo")
+                .clicked()
+            {
                 match encode_dx1(self.config.active_profile()) {
                     Ok(code) => {
                         ui.ctx().copy_text(code);
@@ -302,21 +322,20 @@ impl DashXEditorApp {
                     Err(e) => self.set_status(e.to_string(), true),
                 }
             }
-            if ui.button("Exportar PNG").clicked() {
-                if let Some(path) = rfd::FileDialog::new()
+            if ui.button("Exportar PNG").clicked()
+                && let Some(path) = rfd::FileDialog::new()
                     .set_file_name("dashx-crosshair.png")
                     .add_filter("PNG", &["png"])
                     .save_file()
-                {
-                    let pix = render_crosshair_rgba(
-                        self.config.active_profile(),
-                        RenderState::default(),
-                        self.cached_asset.as_ref(),
-                    );
-                    match save_pixmap_png(&pix, &path) {
-                        Ok(()) => self.set_status("PNG exportado", false),
-                        Err(e) => self.set_status(e, true),
-                    }
+            {
+                let pix = render_crosshair_rgba(
+                    self.config.active_profile(),
+                    RenderState::default(),
+                    self.cached_asset.as_ref(),
+                );
+                match save_pixmap_png(&pix, &path) {
+                    Ok(()) => self.set_status("PNG exportado", false),
+                    Err(e) => self.set_status(e, true),
                 }
             }
             if ui.button("Exportar SVG").clicked() {
@@ -370,26 +389,44 @@ impl DashXEditorApp {
 
         ui.add_space(4.0);
 
+        let mut picked_asset_error: Option<String> = None;
+        let mut invalidate_asset_cache = false;
+
         if p.hipfire.shape == CrosshairShape::CustomAsset {
             ui.horizontal(|ui| {
-                if ui.button("Cargar PNG / WebP / SVG...").clicked() {
-                    if let Some(src) = rfd::FileDialog::new()
+                if ui.button("Cargar PNG / WebP / SVG...").clicked()
+                    && let Some(src) = rfd::FileDialog::new()
                         .add_filter("Imagen o Vector", &["png", "webp", "svg", "svgz"])
                         .pick_file()
-                    {
-                        let dest_dir = assets_dir();
-                        let _ = std::fs::create_dir_all(&dest_dir);
-                        let file_name = src
-                            .file_name()
-                            .unwrap_or_default()
-                            .to_string_lossy()
-                            .to_string();
-                        let dest = dest_dir.join(file_name);
-                        if std::fs::copy(&src, &dest).is_ok() {
+                {
+                    let dest_dir = assets_dir();
+                    let _ = std::fs::create_dir_all(&dest_dir);
+                    let file_name = src
+                        .file_name()
+                        .unwrap_or_default()
+                        .to_string_lossy()
+                        .to_string();
+                    let dest = dest_dir.join(file_name);
+                    let copy_ok = if src == dest {
+                        Ok(0)
+                    } else {
+                        std::fs::copy(&src, &dest)
+                    };
+                    match copy_ok {
+                        Ok(_) => {
                             p.hipfire.asset.path = dest.to_string_lossy().to_string();
+                            invalidate_asset_cache = true;
                             changed = true;
                         }
+                        Err(e) => picked_asset_error = Some(format!("Error copiando archivo: {e}")),
                     }
+                }
+                if !p.hipfire.asset.path.is_empty() {
+                    let fname = std::path::Path::new(&p.hipfire.asset.path)
+                        .file_name()
+                        .and_then(|s| s.to_str())
+                        .unwrap_or("archivo");
+                    ui.label(RichText::new(fname).weak());
                 }
             });
             changed |= ui
@@ -401,6 +438,9 @@ impl DashXEditorApp {
             changed |= ui
                 .add(egui::Slider::new(&mut p.hipfire.asset.rotation_deg, -180.0..=180.0).text("Rotación"))
                 .changed();
+            changed |= ui
+                .checkbox(&mut p.hipfire.bloom.scale_custom_asset, "Escalar imagen con bloom")
+                .changed();
         } else {
             ui.horizontal(|ui| {
                 ui.label("Color de cadera:");
@@ -411,8 +451,11 @@ impl DashXEditorApp {
                     p.hipfire.lines.color_rgba[3],
                 );
                 if ui.color_edit_button_srgba(&mut col).changed() {
-                    p.hipfire.lines.color_rgba = col.to_srgba_unmultiplied();
-                    p.hipfire.dot.color_rgba = col.to_srgba_unmultiplied();
+                    let c = col.to_srgba_unmultiplied();
+                    if p.hipfire.dot.color_rgba == p.hipfire.lines.color_rgba {
+                        p.hipfire.dot.color_rgba = c;
+                    }
+                    p.hipfire.lines.color_rgba = c;
                     changed = true;
                 }
                 for (hex, c) in [
@@ -422,8 +465,10 @@ impl DashXEditorApp {
                     ("Coral", [255, 59, 107, 255]),
                 ] {
                     if ui.small_button(hex).clicked() {
+                        if p.hipfire.dot.color_rgba == p.hipfire.lines.color_rgba {
+                            p.hipfire.dot.color_rgba = c;
+                        }
                         p.hipfire.lines.color_rgba = c;
-                        p.hipfire.dot.color_rgba = c;
                         changed = true;
                     }
                 }
@@ -505,6 +550,9 @@ impl DashXEditorApp {
                 changed |= ui
                     .add(egui::Slider::new(&mut p.hipfire.bloom.hold_max_spread, 3.0..=24.0).text("Tope apertura"))
                     .changed();
+                changed |= ui
+                    .add(egui::Slider::new(&mut p.hipfire.bloom.recovery_speed, 2.0..=24.0).text("Velocidad recuperación"))
+                    .changed();
             }
 
             ui.horizontal(|ui| {
@@ -529,6 +577,12 @@ impl DashXEditorApp {
             });
         }
 
+        if invalidate_asset_cache {
+            self.cached_asset_path.clear();
+        }
+        if let Some(err) = picked_asset_error {
+            self.set_status(err, true);
+        }
         if changed {
             self.push_live_preview();
         }
@@ -789,7 +843,8 @@ impl eframe::App for DashXEditorApp {
             self.send_ipc(IpcMessage::EditorFocused(focused));
         }
 
-        if ctx.input(|i| i.viewport().close_requested()) {
+        if ctx.input(|i| i.viewport().close_requested()) && !self.saved_and_closing {
+            self.saved_and_closing = true;
             self.commit_and_save();
             self.send_ipc(IpcMessage::CloseEditor);
         }
@@ -909,6 +964,12 @@ fn egui_key_to_vk(key: Key) -> Option<(u16, &'static str)> {
         Key::PageUp => (0x21, "RePág"),
         Key::PageDown => (0x22, "AvPág"),
         Key::Delete => (0x2E, "Supr"),
+        Key::Enter => (0x0D, "Enter"),
+        Key::Backspace => (0x08, "Retroceso"),
+        Key::ArrowUp => (0x26, "Arriba"),
+        Key::ArrowDown => (0x28, "Abajo"),
+        Key::ArrowLeft => (0x25, "Izquierda"),
+        Key::ArrowRight => (0x27, "Derecha"),
         Key::Tab => (0x09, "Tab"),
         Key::Space => (0x20, "Espacio"),
         Key::A => (b'A' as u16, "A"),

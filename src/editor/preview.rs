@@ -214,7 +214,7 @@ fn pixmap_to_color_image(pix: &Pixmap) -> ColorImage {
     let w = pix.width() as usize;
     let h = pix.height() as usize;
     let mut pixels = Vec::with_capacity(w * h);
-    for px in pix.data().chunks_exact(4) {
+    for px in pix.data().as_chunks::<4>().0 {
         // egui ColorImage expects premultiplied RGBA as Color32
         pixels.push(Color32::from_rgba_premultiplied(px[0], px[1], px[2], px[3]));
     }

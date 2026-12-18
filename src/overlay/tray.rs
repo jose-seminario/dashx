@@ -1,15 +1,15 @@
 use std::mem::size_of;
 
 use windows::core::w;
-use windows::Win32::Foundation::{HWND, POINT};
+use windows::Win32::Foundation::{HWND, LPARAM, POINT, WPARAM};
 use windows::Win32::Graphics::Gdi::{CreateBitmap, DeleteObject, HBITMAP};
 use windows::Win32::UI::Shell::{
     Shell_NotifyIconW, NIF_ICON, NIF_MESSAGE, NIF_TIP, NIM_ADD, NIM_DELETE, NOTIFYICONDATAW,
 };
 use windows::Win32::UI::WindowsAndMessaging::{
     AppendMenuW, CreateIconIndirect, CreatePopupMenu, DestroyIcon, DestroyMenu, GetCursorPos,
-    SetForegroundWindow, TrackPopupMenu, HICON, ICONINFO, MF_CHECKED, MF_SEPARATOR, MF_STRING,
-    MF_UNCHECKED, TPM_BOTTOMALIGN, TPM_LEFTALIGN,
+    PostMessageW, SetForegroundWindow, TrackPopupMenu, HICON, ICONINFO, MF_CHECKED, MF_SEPARATOR,
+    MF_STRING, MF_UNCHECKED, TPM_BOTTOMALIGN, TPM_LEFTALIGN, WM_NULL,
 };
 
 pub const WM_APP_TRAY: u32 = 0x8000 + 3;
@@ -72,6 +72,8 @@ unsafe fn build_crosshair_hicon() -> HICON {
 }
 
 impl TrayIcon {
+    /// # Safety
+    /// `hwnd` must be a valid window handle owned by the calling thread.
     pub unsafe fn create(hwnd: HWND) -> Self {
         let hicon = unsafe { build_crosshair_hicon() };
         let mut nid = NOTIFYICONDATAW {
@@ -92,7 +94,13 @@ impl TrayIcon {
         Self { hwnd, hicon }
     }
 
-    pub unsafe fn show_context_menu(&self, is_active: bool, autostart: bool) {
+    pub fn hwnd(&self) -> HWND {
+        self.hwnd
+    }
+
+    /// # Safety
+    /// Must be called on the tray window's thread with no active `RefCell` borrows.
+    pub unsafe fn show_context_menu_for(hwnd: HWND, is_active: bool, autostart: bool) {
         let Ok(hmenu) = (unsafe { CreatePopupMenu() }) else {
             return;
         };
@@ -102,7 +110,7 @@ impl TrayIcon {
                 hmenu,
                 MF_STRING | if is_active { MF_CHECKED } else { MF_UNCHECKED },
                 CMD_TOGGLE_ACTIVE,
-                w!("Mira Activa (Standby)"),
+                w!("Mira Activa"),
             );
             let _ = AppendMenuW(
                 hmenu,
@@ -115,16 +123,17 @@ impl TrayIcon {
 
             let mut pt = POINT::default();
             let _ = GetCursorPos(&mut pt);
-            let _ = SetForegroundWindow(self.hwnd);
+            let _ = SetForegroundWindow(hwnd);
             let _ = TrackPopupMenu(
                 hmenu,
                 TPM_LEFTALIGN | TPM_BOTTOMALIGN,
                 pt.x,
                 pt.y,
                 0,
-                self.hwnd,
+                hwnd,
                 None,
             );
+            let _ = PostMessageW(hwnd, WM_NULL, WPARAM(0), LPARAM(0));
             let _ = DestroyMenu(hmenu);
         }
     }

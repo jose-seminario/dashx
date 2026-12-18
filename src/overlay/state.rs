@@ -46,10 +46,10 @@ impl DaemonState {
         if let Some(ref p) = self.preview_override {
             return p;
         }
-        if let Some(ref id) = self.matched_game_profile_id {
-            if let Some(p) = self.config.profiles.iter().find(|p| &p.id == id) {
-                return p;
-            }
+        if let Some(ref id) = self.matched_game_profile_id
+            && let Some(p) = self.config.profiles.iter().find(|p| &p.id == id)
+        {
+            return p;
         }
         self.config.active_profile()
     }
@@ -84,18 +84,22 @@ impl DaemonState {
         });
 
         let new_id = matched.map(|p| p.id.clone());
-        let changed = self.matched_game_profile_id != new_id;
+        let profile_changed = self.matched_game_profile_id != new_id;
         self.matched_game_profile_id = new_id;
 
-        if self.matched_game_profile_id.is_none() {
-            self.is_firing = false;
-            self.is_ads = false;
-            self.bloom_px = 0.0;
-        } else if changed && self.config.auto_show_on_matched_game {
-            // Entering a matched game clears an older manual standby override
+        let had_transient = self.is_firing || self.is_ads || self.bloom_px > 0.0;
+        // Clear any held/toggled firing/ADS state on window switch so nothing sticks across Alt+Tab
+        self.is_firing = false;
+        self.is_ads = false;
+        self.bloom_px = 0.0;
+
+        if self.matched_game_profile_id.is_some()
+            && profile_changed
+            && self.config.auto_show_on_matched_game
+        {
             self.manual_visible = None;
         }
-        changed
+        profile_changed || had_transient
     }
 
     pub fn on_left_mouse(&mut self, down: bool) {
@@ -141,7 +145,8 @@ impl DaemonState {
     pub fn tick_bloom(&mut self, dt_secs: f32) -> bool {
         let bloom = self.active_profile().hipfire.bloom.clone();
         if self.is_firing && bloom.enabled {
-            let next = (self.bloom_px + bloom.fire_impulse * 2.5 * dt_secs).min(bloom.hold_max_spread);
+            let next =
+                (self.bloom_px + bloom.fire_impulse * 2.5 * dt_secs).min(bloom.hold_max_spread);
             let changed = (next - self.bloom_px).abs() > 0.01;
             self.bloom_px = next;
             return changed;
@@ -159,6 +164,14 @@ impl DaemonState {
 
     pub fn needs_animation(&self) -> bool {
         if !self.is_visible() {
+            return false;
+        }
+        if self.is_ads
+            && matches!(
+                self.active_profile().ads.action,
+                AdsAction::FineDot | AdsAction::Hide
+            )
+        {
             return false;
         }
         let bloom = &self.active_profile().hipfire.bloom;
@@ -249,5 +262,35 @@ mod tests {
 
         st.on_right_mouse(true);
         assert!(!st.is_ads);
+    }
+
+    #[test]
+    fn switching_non_matched_windows_or_between_games_clears_ads_and_signals_redraw() {
+        let mut st = DaemonState::new(AppConfig::default());
+        st.toggle_activation();
+
+        st.on_right_mouse(true);
+        assert!(st.is_ads);
+        assert!(st.on_foreground_exe(Some("notepad.exe")));
+        assert!(!st.is_ads);
+
+        st.on_foreground_exe(Some("cod.exe"));
+        st.on_right_mouse(true);
+        assert!(st.is_ads);
+        assert!(st.on_foreground_exe(Some("cs2.exe")));
+        assert!(!st.is_ads);
+    }
+
+    #[test]
+    fn bloom_animation_pauses_while_ads_fine_dot_or_hide_is_active() {
+        let mut st = DaemonState::new(AppConfig::default());
+        st.toggle_activation();
+        st.on_left_mouse(true);
+        st.on_left_mouse(false);
+        assert!(st.needs_animation());
+
+        st.on_right_mouse(true);
+        assert!(st.is_ads);
+        assert!(!st.needs_animation());
     }
 }

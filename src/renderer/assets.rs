@@ -5,7 +5,7 @@ use tiny_skia::{IntSize, Pixmap};
 
 pub enum LoadedAsset {
     Raster(Pixmap),
-    Svg(resvg::usvg::Tree),
+    Svg(Box<resvg::usvg::Tree>),
 }
 
 impl LoadedAsset {
@@ -22,7 +22,7 @@ impl LoadedAsset {
             let resolvers = resvg::usvg::Resolvers::default();
             let tree = resvg::usvg::Tree::from_data(&bytes, &opt, &resolvers)
                 .map_err(|e| format!("SVG inválido: {e}"))?;
-            return Ok(Self::Svg(tree));
+            return Ok(Self::Svg(Box::new(tree)));
         }
 
         let img = image::load_from_memory(&bytes)
@@ -36,8 +36,10 @@ impl LoadedAsset {
         // Convert straight RGBA to premultiplied RGBA for tiny-skia
         for (dst, src) in pixmap
             .data_mut()
-            .chunks_exact_mut(4)
-            .zip(img.as_raw().chunks_exact(4))
+            .as_chunks_mut::<4>()
+            .0
+            .iter_mut()
+            .zip(img.as_raw().as_chunks::<4>().0.iter())
         {
             let a = src[3] as u16;
             dst[0] = ((src[0] as u16 * a + 127) / 255) as u8;
