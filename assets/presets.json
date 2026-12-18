@@ -1,0 +1,605 @@
+[
+  {
+    "id": "cod-dual",
+    "name": "CoD Dual (Cruz 2px + Punto ADS)",
+    "exe_filters": ["cod.exe", "cod24.exe", "cod23.exe", "iw9.exe"],
+    "hipfire": {
+      "shape": "Cross",
+      "thickness_preset": "Balanced",
+      "lines": {
+        "length": 7.0,
+        "thickness": 2.0,
+        "gap": 4.0,
+        "opacity": 1.0,
+        "color_rgba": [0, 255, 170, 255],
+        "blur": 0.0,
+        "rotation_deg": 0.0,
+        "cap": "Sharp",
+        "t_shape": "Never"
+      },
+      "dot": {
+        "enabled": true,
+        "size": 2.0,
+        "opacity": 1.0,
+        "color_rgba": [0, 255, 170, 255],
+        "blur": 0.0,
+        "square": true
+      },
+      "outline": {
+        "enabled": true,
+        "thickness": 0.85,
+        "opacity": 0.65,
+        "color_rgba": [0, 0, 0, 255],
+        "blur": 0.0
+      },
+      "bloom": {
+        "enabled": true,
+        "fire_impulse": 4.5,
+        "hold_max_spread": 12.0,
+        "recovery_speed": 11.0,
+        "scale_custom_asset": false
+      },
+      "asset": {
+        "path": "",
+        "scale": 1.0,
+        "opacity": 1.0,
+        "tint_rgba": null,
+        "rotation_deg": 0.0
+      },
+      "placement": {
+        "monitor_id": null,
+        "offset_x": 0,
+        "offset_y": 0,
+        "alignment": "CrispPixelSnap"
+      }
+    },
+    "ads": {
+      "trigger": "HoldRightClick",
+      "action": "FineDot",
+      "fine_dot": {
+        "size_px": 2.0,
+        "color_rgba": [255, 59, 107, 255],
+        "opacity": 1.0,
+        "outline_enabled": true,
+        "outline_alpha": 0.6,
+        "shape_circle": true
+      }
+    }
+  },
+  {
+    "id": "dot-only",
+    "name": "Solo Punto Fino",
+    "exe_filters": [],
+    "hipfire": {
+      "shape": "DotOnly",
+      "thickness_preset": "Balanced",
+      "lines": {
+        "length": 6.0,
+        "thickness": 2.0,
+        "gap": 3.0,
+        "opacity": 1.0,
+        "color_rgba": [0, 255, 170, 255],
+        "blur": 0.0,
+        "rotation_deg": 0.0,
+        "cap": "SoftRound",
+        "t_shape": "Never"
+      },
+      "dot": {
+        "enabled": true,
+        "size": 2.5,
+        "opacity": 1.0,
+        "color_rgba": [0, 255, 170, 255],
+        "blur": 0.0,
+        "square": false
+      },
+      "outline": {
+        "enabled": true,
+        "thickness": 0.8,
+        "opacity": 0.6,
+        "color_rgba": [0, 0, 0, 255],
+        "blur": 0.0
+      },
+      "bloom": {
+        "enabled": false,
+        "fire_impulse": 0.0,
+        "hold_max_spread": 0.0,
+        "recovery_speed": 10.0,
+        "scale_custom_asset": false
+      },
+      "asset": {
+        "path": "",
+        "scale": 1.0,
+        "opacity": 1.0,
+        "tint_rgba": null,
+        "rotation_deg": 0.0
+      },
+      "placement": {
+        "monitor_id": null,
+        "offset_x": 0,
+        "offset_y": 0,
+        "alignment": "CrispPixelSnap"
+      }
+    },
+    "ads": {
+      "trigger": "HoldRightClick",
+      "action": "FineDot",
+      "fine_dot": {
+        "size_px": 1.5,
+        "color_rgba": [255, 59, 107, 255],
+        "opacity": 1.0,
+        "outline_enabled": true,
+        "outline_alpha": 0.55,
+        "shape_circle": true
+      }
+    }
+  },
+  {
+    "id": "delicate-1px",
+    "name": "Cruz Delicada (1 px)",
+    "exe_filters": ["VALORANT-Win64-Shipping.exe", "cs2.exe"],
+    "hipfire": {
+      "shape": "Cross",
+      "thickness_preset": "Delicate",
+      "lines": {
+        "length": 5.0,
+        "thickness": 1.0,
+        "gap": 3.0,
+        "opacity": 0.95,
+        "color_rgba": [0, 229, 255, 255],
+        "blur": 0.0,
+        "rotation_deg": 0.0,
+        "cap": "Sharp",
+        "t_shape": "Never"
+      },
+      "dot": {
+        "enabled": false,
+        "size": 1.5,
+        "opacity": 1.0,
+        "color_rgba": [0, 229, 255, 255],
+        "blur": 0.0,
+        "square": true
+      },
+      "outline": {
+        "enabled": true,
+        "thickness": 0.75,
+        "opacity": 0.55,
+        "color_rgba": [0, 0, 0, 255],
+        "blur": 0.0
+      },
+      "bloom": {
+        "enabled": true,
+        "fire_impulse": 3.5,
+        "hold_max_spread": 10.0,
+        "recovery_speed": 12.0,
+        "scale_custom_asset": false
+      },
+      "asset": {
+        "path": "",
+        "scale": 1.0,
+        "opacity": 1.0,
+        "tint_rgba": null,
+        "rotation_deg": 0.0
+      },
+      "placement": {
+        "monitor_id": null,
+        "offset_x": 0,
+        "offset_y": 0,
+        "alignment": "CrispPixelSnap"
+      }
+    },
+    "ads": {
+      "trigger": "HoldRightClick",
+      "action": "FineDot",
+      "fine_dot": {
+        "size_px": 1.5,
+        "color_rgba": [0, 255, 170, 255],
+        "opacity": 1.0,
+        "outline_enabled": true,
+        "outline_alpha": 0.55,
+        "shape_circle": true
+      }
+    }
+  },
+  {
+    "id": "tshape-dynamic",
+    "name": "T-Shape Dinámica (2 px)",
+    "exe_filters": [],
+    "hipfire": {
+      "shape": "Cross",
+      "thickness_preset": "Balanced",
+      "lines": {
+        "length": 6.0,
+        "thickness": 2.0,
+        "gap": 3.0,
+        "opacity": 1.0,
+        "color_rgba": [255, 255, 255, 255],
+        "blur": 0.0,
+        "rotation_deg": 0.0,
+        "cap": "Sharp",
+        "t_shape": "OnlyWhileFiring"
+      },
+      "dot": {
+        "enabled": true,
+        "size": 2.0,
+        "opacity": 1.0,
+        "color_rgba": [255, 255, 255, 255],
+        "blur": 0.0,
+        "square": true
+      },
+      "outline": {
+        "enabled": true,
+        "thickness": 0.85,
+        "opacity": 0.65,
+        "color_rgba": [0, 0, 0, 255],
+        "blur": 0.0
+      },
+      "bloom": {
+        "enabled": true,
+        "fire_impulse": 4.0,
+        "hold_max_spread": 11.0,
+        "recovery_speed": 11.0,
+        "scale_custom_asset": false
+      },
+      "asset": {
+        "path": "",
+        "scale": 1.0,
+        "opacity": 1.0,
+        "tint_rgba": null,
+        "rotation_deg": 0.0
+      },
+      "placement": {
+        "monitor_id": null,
+        "offset_x": 0,
+        "offset_y": 0,
+        "alignment": "CrispPixelSnap"
+      }
+    },
+    "ads": {
+      "trigger": "HoldRightClick",
+      "action": "FineDot",
+      "fine_dot": {
+        "size_px": 2.0,
+        "color_rgba": [255, 230, 0, 255],
+        "opacity": 1.0,
+        "outline_enabled": true,
+        "outline_alpha": 0.6,
+        "shape_circle": true
+      }
+    }
+  },
+  {
+    "id": "ring-smg",
+    "name": "Anillo Fino (SMG / Escopeta)",
+    "exe_filters": [],
+    "hipfire": {
+      "shape": "Ring",
+      "thickness_preset": "Delicate",
+      "lines": {
+        "length": 7.0,
+        "thickness": 1.5,
+        "gap": 5.0,
+        "opacity": 0.9,
+        "color_rgba": [0, 255, 170, 255],
+        "blur": 0.0,
+        "rotation_deg": 0.0,
+        "cap": "SoftRound",
+        "t_shape": "Never"
+      },
+      "dot": {
+        "enabled": true,
+        "size": 2.0,
+        "opacity": 1.0,
+        "color_rgba": [0, 255, 170, 255],
+        "blur": 0.0,
+        "square": false
+      },
+      "outline": {
+        "enabled": true,
+        "thickness": 0.75,
+        "opacity": 0.55,
+        "color_rgba": [0, 0, 0, 255],
+        "blur": 0.0
+      },
+      "bloom": {
+        "enabled": true,
+        "fire_impulse": 4.0,
+        "hold_max_spread": 12.0,
+        "recovery_speed": 10.0,
+        "scale_custom_asset": false
+      },
+      "asset": {
+        "path": "",
+        "scale": 1.0,
+        "opacity": 1.0,
+        "tint_rgba": null,
+        "rotation_deg": 0.0
+      },
+      "placement": {
+        "monitor_id": null,
+        "offset_x": 0,
+        "offset_y": 0,
+        "alignment": "CrispPixelSnap"
+      }
+    },
+    "ads": {
+      "trigger": "HoldRightClick",
+      "action": "FineDot",
+      "fine_dot": {
+        "size_px": 2.0,
+        "color_rgba": [255, 59, 107, 255],
+        "opacity": 1.0,
+        "outline_enabled": true,
+        "outline_alpha": 0.6,
+        "shape_circle": true
+      }
+    }
+  },
+  {
+    "id": "chevron-warzone",
+    "name": "Chevron (^) Distancia",
+    "exe_filters": [],
+    "hipfire": {
+      "shape": "Chevron",
+      "thickness_preset": "Balanced",
+      "lines": {
+        "length": 6.0,
+        "thickness": 2.0,
+        "gap": 3.0,
+        "opacity": 0.95,
+        "color_rgba": [255, 230, 0, 255],
+        "blur": 0.0,
+        "rotation_deg": 0.0,
+        "cap": "SoftRound",
+        "t_shape": "Never"
+      },
+      "dot": {
+        "enabled": false,
+        "size": 2.0,
+        "opacity": 1.0,
+        "color_rgba": [255, 230, 0, 255],
+        "blur": 0.0,
+        "square": false
+      },
+      "outline": {
+        "enabled": true,
+        "thickness": 0.85,
+        "opacity": 0.65,
+        "color_rgba": [0, 0, 0, 255],
+        "blur": 0.0
+      },
+      "bloom": {
+        "enabled": false,
+        "fire_impulse": 2.0,
+        "hold_max_spread": 6.0,
+        "recovery_speed": 10.0,
+        "scale_custom_asset": false
+      },
+      "asset": {
+        "path": "",
+        "scale": 1.0,
+        "opacity": 1.0,
+        "tint_rgba": null,
+        "rotation_deg": 0.0
+      },
+      "placement": {
+        "monitor_id": null,
+        "offset_x": 0,
+        "offset_y": 0,
+        "alignment": "CrispPixelSnap"
+      }
+    },
+    "ads": {
+      "trigger": "HoldRightClick",
+      "action": "FineDot",
+      "fine_dot": {
+        "size_px": 1.5,
+        "color_rgba": [255, 59, 107, 255],
+        "opacity": 1.0,
+        "outline_enabled": true,
+        "outline_alpha": 0.6,
+        "shape_circle": true
+      }
+    }
+  },
+  {
+    "id": "diagonal-x",
+    "name": "Cruz Diagonal (X)",
+    "exe_filters": [],
+    "hipfire": {
+      "shape": "DiagonalX",
+      "thickness_preset": "Balanced",
+      "lines": {
+        "length": 6.0,
+        "thickness": 2.0,
+        "gap": 4.0,
+        "opacity": 0.95,
+        "color_rgba": [0, 229, 255, 255],
+        "blur": 0.0,
+        "rotation_deg": 0.0,
+        "cap": "SoftRound",
+        "t_shape": "Never"
+      },
+      "dot": {
+        "enabled": true,
+        "size": 2.0,
+        "opacity": 1.0,
+        "color_rgba": [255, 255, 255, 255],
+        "blur": 0.0,
+        "square": false
+      },
+      "outline": {
+        "enabled": true,
+        "thickness": 0.85,
+        "opacity": 0.65,
+        "color_rgba": [0, 0, 0, 255],
+        "blur": 0.0
+      },
+      "bloom": {
+        "enabled": true,
+        "fire_impulse": 4.0,
+        "hold_max_spread": 12.0,
+        "recovery_speed": 11.0,
+        "scale_custom_asset": false
+      },
+      "asset": {
+        "path": "",
+        "scale": 1.0,
+        "opacity": 1.0,
+        "tint_rgba": null,
+        "rotation_deg": 0.0
+      },
+      "placement": {
+        "monitor_id": null,
+        "offset_x": 0,
+        "offset_y": 0,
+        "alignment": "CrispPixelSnap"
+      }
+    },
+    "ads": {
+      "trigger": "HoldRightClick",
+      "action": "FineDot",
+      "fine_dot": {
+        "size_px": 2.0,
+        "color_rgba": [0, 255, 170, 255],
+        "opacity": 1.0,
+        "outline_enabled": true,
+        "outline_alpha": 0.6,
+        "shape_circle": true
+      }
+    }
+  },
+  {
+    "id": "brackets",
+    "name": "Corchetes ([ ])",
+    "exe_filters": [],
+    "hipfire": {
+      "shape": "Brackets",
+      "thickness_preset": "Balanced",
+      "lines": {
+        "length": 6.0,
+        "thickness": 2.0,
+        "gap": 5.0,
+        "opacity": 0.9,
+        "color_rgba": [255, 255, 255, 255],
+        "blur": 0.0,
+        "rotation_deg": 0.0,
+        "cap": "Sharp",
+        "t_shape": "Never"
+      },
+      "dot": {
+        "enabled": true,
+        "size": 2.0,
+        "opacity": 1.0,
+        "color_rgba": [0, 255, 170, 255],
+        "blur": 0.0,
+        "square": true
+      },
+      "outline": {
+        "enabled": true,
+        "thickness": 0.85,
+        "opacity": 0.6,
+        "color_rgba": [0, 0, 0, 255],
+        "blur": 0.0
+      },
+      "bloom": {
+        "enabled": true,
+        "fire_impulse": 3.5,
+        "hold_max_spread": 10.0,
+        "recovery_speed": 10.0,
+        "scale_custom_asset": false
+      },
+      "asset": {
+        "path": "",
+        "scale": 1.0,
+        "opacity": 1.0,
+        "tint_rgba": null,
+        "rotation_deg": 0.0
+      },
+      "placement": {
+        "monitor_id": null,
+        "offset_x": 0,
+        "offset_y": 0,
+        "alignment": "CrispPixelSnap"
+      }
+    },
+    "ads": {
+      "trigger": "HoldRightClick",
+      "action": "FineDot",
+      "fine_dot": {
+        "size_px": 2.0,
+        "color_rgba": [255, 59, 107, 255],
+        "opacity": 1.0,
+        "outline_enabled": true,
+        "outline_alpha": 0.6,
+        "shape_circle": true
+      }
+    }
+  },
+  {
+    "id": "defined-3px",
+    "name": "Marcado (3 px) Alto Contraste",
+    "exe_filters": [],
+    "hipfire": {
+      "shape": "Cross",
+      "thickness_preset": "Defined",
+      "lines": {
+        "length": 8.0,
+        "thickness": 3.0,
+        "gap": 5.0,
+        "opacity": 1.0,
+        "color_rgba": [57, 255, 20, 255],
+        "blur": 0.0,
+        "rotation_deg": 0.0,
+        "cap": "Sharp",
+        "t_shape": "Never"
+      },
+      "dot": {
+        "enabled": true,
+        "size": 3.0,
+        "opacity": 1.0,
+        "color_rgba": [57, 255, 20, 255],
+        "blur": 0.0,
+        "square": true
+      },
+      "outline": {
+        "enabled": true,
+        "thickness": 1.0,
+        "opacity": 0.75,
+        "color_rgba": [0, 0, 0, 255],
+        "blur": 0.0
+      },
+      "bloom": {
+        "enabled": true,
+        "fire_impulse": 5.0,
+        "hold_max_spread": 14.0,
+        "recovery_speed": 10.0,
+        "scale_custom_asset": false
+      },
+      "asset": {
+        "path": "",
+        "scale": 1.0,
+        "opacity": 1.0,
+        "tint_rgba": null,
+        "rotation_deg": 0.0
+      },
+      "placement": {
+        "monitor_id": null,
+        "offset_x": 0,
+        "offset_y": 0,
+        "alignment": "CrispPixelSnap"
+      }
+    },
+    "ads": {
+      "trigger": "HoldRightClick",
+      "action": "FineDot",
+      "fine_dot": {
+        "size_px": 2.5,
+        "color_rgba": [255, 59, 107, 255],
+        "opacity": 1.0,
+        "outline_enabled": true,
+        "outline_alpha": 0.7,
+        "shape_circle": true
+      }
+    }
+  }
+]
