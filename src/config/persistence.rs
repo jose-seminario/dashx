@@ -84,7 +84,7 @@ pub fn set_autostart_enabled(enabled: bool, exe_path: &Path) -> Result<(), Strin
             if status != ERROR_SUCCESS {
                 return Err(format!("RegCreateKeyExW failed: {:?}", status));
             }
-            let quoted = format!("\"{}\"", exe_path.display());
+            let quoted = format!("\"{}\" --standby", exe_path.display());
             let wide: Vec<u16> = quoted.encode_utf16().chain(std::iter::once(0)).collect();
             let bytes = std::slice::from_raw_parts(wide.as_ptr() as *const u8, wide.len() * 2);
             let set_res = RegSetValueExW(hkey, RUN_VALUE, 0, REG_SZ, Some(bytes));
