@@ -299,16 +299,17 @@ unsafe extern "system" fn toast_wnd_proc(
                     w!("Segoe UI"),
                 );
                 let old_font = SelectObject(hdc, font);
-                let mut wide: Vec<u16> = TOAST_TEXT.with(|cell| {
-                    cell.borrow().encode_utf16().collect()
-                });
-                let mut rc = ps.rcPaint;
-                DrawTextW(
-                    hdc,
-                    &mut wide,
-                    &mut rc,
-                    DT_CENTER | DT_VCENTER | DT_SINGLELINE,
-                );
+                let mut wide: Vec<u16> =
+                    TOAST_TEXT.with(|cell| cell.borrow().encode_utf16().collect());
+                if !wide.is_empty() {
+                    let mut rc = ps.rcPaint;
+                    DrawTextW(
+                        hdc,
+                        &mut wide,
+                        &mut rc,
+                        DT_CENTER | DT_VCENTER | DT_SINGLELINE,
+                    );
+                }
                 SelectObject(hdc, old_font);
                 let _ = DeleteObject(font);
                 let _ = EndPaint(hwnd, &ps);
