@@ -1,9 +1,15 @@
 use std::time::Instant;
 
-use eframe::egui::{self, Color32, ColorImage, Pos2, Rect, Sense, Stroke, TextureHandle, TextureOptions, Vec2};
+use eframe::egui::{
+    self, Color32, ColorImage, Pos2, Rect, RichText, Sense, Stroke, TextureHandle, TextureOptions,
+    Vec2,
+};
 use tiny_skia::Pixmap;
 
 use crate::config::model::Profile;
+use crate::editor::theme::{
+    pill_button, BG_CARD, BORDER_STRONG, BORDER_SUBTLE, TEXT_MUTED, TEXT_SECONDARY,
+};
 use crate::renderer::assets::LoadedAsset;
 use crate::renderer::skia::{render_crosshair_rgba, RenderState};
 
@@ -85,8 +91,8 @@ impl CrosshairPreviewWidget {
             is_ads: in_ads,
         };
 
-        let avail_w = ui.available_width().max(260.0);
-        let canvas_size = Vec2::new(avail_w, (avail_w * 0.58).clamp(220.0, 340.0));
+        let avail_w = ui.available_width().max(240.0);
+        let canvas_size = Vec2::new(avail_w, (avail_w * 0.72).clamp(210.0, 290.0));
         let (rect, response) = ui.allocate_exact_size(canvas_size, Sense::click_and_drag());
 
         // Interactive LMB bloom + RMB ADS on the preview pad
@@ -95,7 +101,8 @@ impl CrosshairPreviewWidget {
             let l_pressed = ui.input(|i| i.pointer.primary_pressed());
             let r_down = ui.input(|i| i.pointer.secondary_down());
             if l_pressed && bloom_cfg.enabled {
-                self.bloom_px = (self.bloom_px + bloom_cfg.fire_impulse).min(bloom_cfg.hold_max_spread);
+                self.bloom_px =
+                    (self.bloom_px + bloom_cfg.fire_impulse).min(bloom_cfg.hold_max_spread);
             }
             self.is_firing = l_down;
             self.is_ads = r_down;
@@ -110,15 +117,15 @@ impl CrosshairPreviewWidget {
         // Paint backdrop
         let painter = ui.painter_at(rect);
         let bg_color = match self.backdrop {
-            PreviewBackdrop::DarkCoD => Color32::from_rgb(22, 27, 38),
-            PreviewBackdrop::BrightSky => Color32::from_rgb(156, 204, 240),
-            PreviewBackdrop::Foliage => Color32::from_rgb(46, 76, 48),
+            PreviewBackdrop::DarkCoD => Color32::from_rgb(18, 22, 31),
+            PreviewBackdrop::BrightSky => Color32::from_rgb(142, 192, 232),
+            PreviewBackdrop::Foliage => Color32::from_rgb(42, 70, 44),
         };
         painter.rect_filled(rect, 8.0, bg_color);
         painter.rect_stroke(
             rect,
             8.0,
-            Stroke::new(1.0, Color32::from_gray(60)),
+            Stroke::new(1.0, BORDER_SUBTLE),
             egui::StrokeKind::Inside,
         );
 
@@ -126,14 +133,14 @@ impl CrosshairPreviewWidget {
         let center = rect.center();
         if self.backdrop == PreviewBackdrop::DarkCoD {
             painter.rect_filled(
-                Rect::from_center_size(center + Vec2::new(0.0, 8.0), Vec2::new(22.0, 48.0)),
+                Rect::from_center_size(center + Vec2::new(0.0, 8.0), Vec2::new(20.0, 44.0)),
                 3.0,
-                Color32::from_rgb(40, 48, 66),
+                Color32::from_rgb(30, 36, 50),
             );
             painter.circle_filled(
-                center - Vec2::new(0.0, 22.0),
-                8.5,
-                Color32::from_rgb(40, 48, 66),
+                center - Vec2::new(0.0, 20.0),
+                8.0,
+                Color32::from_rgb(30, 36, 50),
             );
         }
 
@@ -149,7 +156,9 @@ impl CrosshairPreviewWidget {
             let img = pixmap_to_color_image(&pix);
             let loupe_img = extract_center_loupe(&pix, bg_color, 16);
 
-            let tex = ui.ctx().load_texture("dashx_preview", img, TextureOptions::NEAREST);
+            let tex = ui
+                .ctx()
+                .load_texture("dashx_preview", img, TextureOptions::NEAREST);
             let loupe_tex =
                 ui.ctx()
                     .load_texture("dashx_loupe", loupe_img, TextureOptions::NEAREST);
@@ -168,14 +177,31 @@ impl CrosshairPreviewWidget {
             );
         }
 
+        // Subtle corner state pill
+        let mode_text = if in_ads { "ADS" } else { "Cadera" };
+        painter.text(
+            Pos2::new(rect.left() + 10.0, rect.top() + 10.0),
+            egui::Align2::LEFT_TOP,
+            mode_text,
+            egui::FontId::proportional(11.0),
+            if self.backdrop == PreviewBackdrop::BrightSky {
+                Color32::from_rgb(35, 45, 60)
+            } else {
+                TEXT_SECONDARY
+            },
+        );
+
         // Draw 8x center pixel loupe in bottom-right corner
         if let Some(ref ltex) = self.cached_loupe_tex {
-            let loupe_size = Vec2::splat(96.0);
+            let loupe_size = Vec2::splat(84.0);
             let lrect = Rect::from_min_size(
-                Pos2::new(rect.right() - loupe_size.x - 10.0, rect.bottom() - loupe_size.y - 10.0),
+                Pos2::new(
+                    rect.right() - loupe_size.x - 10.0,
+                    rect.bottom() - loupe_size.y - 10.0,
+                ),
                 loupe_size,
             );
-            painter.rect_filled(lrect.expand(2.0), 4.0, Color32::from_rgba_unmultiplied(0, 0, 0, 190));
+            painter.rect_filled(lrect.expand(2.0), 6.0, BG_CARD);
             painter.image(
                 ltex.id(),
                 lrect,
@@ -183,29 +209,35 @@ impl CrosshairPreviewWidget {
                 Color32::WHITE,
             );
             painter.rect_stroke(
-                lrect,
-                2.0,
-                Stroke::new(1.0, Color32::from_gray(110)),
+                lrect.expand(1.0),
+                5.0,
+                Stroke::new(1.0, BORDER_STRONG),
                 egui::StrokeKind::Inside,
             );
         }
 
+        ui.add_space(6.0);
         ui.horizontal(|ui| {
             for bg in [
                 PreviewBackdrop::DarkCoD,
                 PreviewBackdrop::BrightSky,
                 PreviewBackdrop::Foliage,
             ] {
-                if ui
-                    .selectable_label(self.backdrop == bg, bg.label())
-                    .clicked()
-                {
+                if pill_button(ui, self.backdrop == bg, bg.label()).clicked() {
                     self.backdrop = bg;
                 }
             }
-            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                ui.toggle_value(&mut self.ads_preview_locked, "Fijar vista ADS");
-            });
+        });
+        ui.add_space(2.0);
+        ui.horizontal(|ui| {
+            if pill_button(ui, self.ads_preview_locked, "Fijar vista ADS").clicked() {
+                self.ads_preview_locked = !self.ads_preview_locked;
+            }
+            ui.label(
+                RichText::new("Clic izq: bloom · der: ADS")
+                    .size(11.0)
+                    .color(TEXT_MUTED),
+            );
         });
     }
 }
