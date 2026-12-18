@@ -2,24 +2,29 @@ use eframe::egui::{
     self, Color32, CornerRadius, Margin, RichText, Stroke, ThemePreference, Vec2,
 };
 
-pub const BG_CANVAS: Color32 = Color32::from_rgb(14, 16, 21);
-pub const BG_SIDEBAR: Color32 = Color32::from_rgb(18, 21, 28);
-pub const BG_CARD: Color32 = Color32::from_rgb(23, 27, 35);
-pub const BG_INPUT: Color32 = Color32::from_rgb(11, 13, 17);
-pub const BG_ELEVATED: Color32 = Color32::from_rgb(30, 36, 47);
-pub const BG_HOVER: Color32 = Color32::from_rgb(39, 46, 60);
+pub const BG_CANVAS: Color32 = Color32::from_rgb(14, 15, 19);
+pub const BG_SIDEBAR: Color32 = Color32::from_rgb(18, 19, 24);
+pub const BG_CARD: Color32 = Color32::from_rgb(23, 25, 32);
+pub const BG_INPUT: Color32 = Color32::from_rgb(11, 12, 16);
+pub const BG_ELEVATED: Color32 = Color32::from_rgb(31, 34, 43);
+pub const BG_HOVER: Color32 = Color32::from_rgb(42, 45, 56);
 
-pub const BORDER_SUBTLE: Color32 = Color32::from_rgb(34, 40, 52);
-pub const BORDER_STRONG: Color32 = Color32::from_rgb(48, 56, 72);
+pub const BORDER_SUBTLE: Color32 = Color32::from_rgb(36, 40, 50);
+pub const BORDER_STRONG: Color32 = Color32::from_rgb(54, 58, 72);
 
 pub const TEXT_PRIMARY: Color32 = Color32::from_rgb(236, 239, 244);
-pub const TEXT_SECONDARY: Color32 = Color32::from_rgb(154, 164, 178);
-pub const TEXT_MUTED: Color32 = Color32::from_rgb(98, 108, 124);
+pub const TEXT_SECONDARY: Color32 = Color32::from_rgb(158, 166, 178);
+pub const TEXT_MUTED: Color32 = Color32::from_rgb(104, 112, 126);
 
-pub const ACCENT: Color32 = Color32::from_rgb(16, 216, 144);
-pub const ACCENT_DIM: Color32 = Color32::from_rgba_premultiplied(16, 216, 144, 34);
-pub const ACCENT_FG: Color32 = Color32::from_rgb(8, 20, 15);
+// Medium wine-red accent with crisp black foreground text when selected
+pub const ACCENT: Color32 = Color32::from_rgb(218, 74, 96);
+pub const ACCENT_DEEP: Color32 = Color32::from_rgb(156, 36, 58);
+pub const ACCENT_FG: Color32 = Color32::from_rgb(10, 11, 14);
 pub const DANGER: Color32 = Color32::from_rgb(245, 95, 105);
+
+pub fn accent_tint() -> Color32 {
+    Color32::from_rgba_unmultiplied(186, 46, 70, 48)
+}
 
 pub fn apply_dashx_theme(ctx: &egui::Context) {
     // Force dark theme regardless of Windows light/dark mode setting
@@ -43,8 +48,8 @@ pub fn apply_dashx_theme(ctx: &egui::Context) {
         v.menu_corner_radius = CornerRadius::same(8);
         v.window_stroke = Stroke::new(1.0, BORDER_STRONG);
 
-        v.selection.bg_fill = ACCENT_DIM;
-        v.selection.stroke = Stroke::new(1.0, ACCENT);
+        v.selection.bg_fill = ACCENT;
+        v.selection.stroke = Stroke::new(1.0, ACCENT_FG);
 
         v.widgets.noninteractive.bg_fill = BG_CARD;
         v.widgets.noninteractive.weak_bg_fill = BG_CARD;
@@ -106,12 +111,17 @@ pub fn section_card<R>(
 
 pub fn pill_button(ui: &mut egui::Ui, selected: bool, label: &str) -> egui::Response {
     let (fill, stroke, text_col) = if selected {
-        (ACCENT_DIM, Stroke::new(1.0, ACCENT), ACCENT)
+        (ACCENT, Stroke::new(1.0, ACCENT), ACCENT_FG)
     } else {
         (BG_ELEVATED, Stroke::new(1.0, BORDER_SUBTLE), TEXT_SECONDARY)
     };
+    let text = if selected {
+        RichText::new(label).size(12.0).strong().color(text_col)
+    } else {
+        RichText::new(label).size(12.0).color(text_col)
+    };
     ui.add(
-        egui::Button::new(RichText::new(label).size(12.0).color(text_col))
+        egui::Button::new(text)
             .fill(fill)
             .stroke(stroke)
             .corner_radius(CornerRadius::same(6)),

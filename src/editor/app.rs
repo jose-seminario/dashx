@@ -16,9 +16,9 @@ use crate::config::persistence::{
 use crate::config::share::{decode_dx1, encode_dx1, export_profile_svg};
 use crate::editor::preview::{pixmap_to_color_image, CrosshairPreviewWidget};
 use crate::editor::theme::{
-    apply_dashx_theme, pill_button, primary_cta_button, section_card, ACCENT, ACCENT_DIM,
-    BG_CANVAS, BG_CARD, BG_ELEVATED, BG_HOVER, BG_SIDEBAR, BORDER_STRONG, BORDER_SUBTLE, DANGER,
-    TEXT_MUTED, TEXT_PRIMARY, TEXT_SECONDARY,
+    accent_tint, apply_dashx_theme, pill_button, primary_cta_button, section_card, ACCENT,
+    ACCENT_DEEP, ACCENT_FG, BG_CANVAS, BG_CARD, BG_ELEVATED, BG_HOVER, BG_SIDEBAR, BORDER_STRONG,
+    BORDER_SUBTLE, DANGER, TEXT_MUTED, TEXT_PRIMARY, TEXT_SECONDARY,
 };
 use crate::ipc::pipe::{IpcMessage, PipeClient};
 use crate::overlay::win32_window::{enumerate_monitors, MonitorInfo};
@@ -246,7 +246,7 @@ impl DashXEditorApp {
             let (icon_rect, _) = ui.allocate_exact_size(Vec2::splat(22.0), Sense::hover());
             let p = ui.painter_at(icon_rect);
             let c = icon_rect.center();
-            p.rect_filled(icon_rect, 5.0, ACCENT_DIM);
+            p.rect_filled(icon_rect, 5.0, accent_tint());
             p.rect_stroke(
                 icon_rect,
                 5.0,
@@ -289,7 +289,7 @@ impl DashXEditorApp {
             let painter = ui.painter_at(rect);
 
             let bg = if selected {
-                ACCENT_DIM
+                ACCENT
             } else if resp.hovered() {
                 BG_HOVER
             } else {
@@ -299,13 +299,15 @@ impl DashXEditorApp {
 
             if selected {
                 let bar = Rect::from_min_size(
-                    Pos2::new(rect.left() + 2.0, rect.top() + 7.0),
-                    Vec2::new(3.0, rect.height() - 14.0),
+                    Pos2::new(rect.left() + 3.0, rect.top() + 8.0),
+                    Vec2::new(3.0, rect.height() - 16.0),
                 );
-                painter.rect_filled(bar, 2.0, ACCENT);
+                painter.rect_filled(bar, 2.0, ACCENT_DEEP);
             }
 
-            let text_col = if selected || resp.hovered() {
+            let text_col = if selected {
+                ACCENT_FG
+            } else if resp.hovered() {
                 TEXT_PRIMARY
             } else {
                 TEXT_SECONDARY
@@ -1022,7 +1024,7 @@ impl DashXEditorApp {
                             let painter = ui.painter_at(rect);
 
                             let bg = if is_selected {
-                                Color32::from_rgb(20, 38, 35)
+                                Color32::from_rgb(44, 20, 27)
                             } else if resp.hovered() {
                                 BG_HOVER
                             } else {
